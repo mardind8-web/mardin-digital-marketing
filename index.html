@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MARDIN DIGITAL MARKETING</title>
+<meta name="claude:search" content="Website studio video promosi produk untuk UMKM dan online shop. Berisi layanan, portofolio demo interaktif, dan kontak yang bisa diisi. Tampilan navy gelap dengan aksen biru elektrik.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07112b;--card:#0e1d45;--blue:#2f7bff;--ice:#9fc2ff;--text:#fff;--mute:#b8c5e6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 110px)}
+body{background:var(--bg);color:var(--text);font:16px/1.6 Figtree,system-ui,sans-serif;overflow-x:hidden}
+h1,h2,h3{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.1}
+h1{font-size:clamp(2.5rem,8vw,4.8rem);font-weight:800}h2{font-size:clamp(1.8rem,5vw,2.8rem);margin-bottom:24px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid #ffffff1a;padding:10px 16px}
+header b{display:block;font-family:'Bricolage Grotesque',sans-serif}
+nav{display:flex;flex-wrap:wrap;gap:2px 11px}nav button{background:none;border:0;color:var(--mute);font:inherit;font-size:13px;padding:6px 0;cursor:pointer}
+section,footer{max-width:1100px;margin:auto;padding:56px 18px}
+.btn{background:var(--blue);color:#fff;border:1px solid var(--blue);border-radius:10px;padding:11px 18px;font:600 15px Figtree,sans-serif;cursor:pointer}
+.ghost{background:transparent}.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}p{color:var(--mute);max-width:60ch}
+.hero{display:grid;gap:36px;align-items:center}.hero h1{margin:8px 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px}
+.card{background:var(--card);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}.card>div:last-child{padding:16px}
+.art{height:170px;position:relative;display:grid;place-items:center;background:radial-gradient(circle at 70% 20%,hsl(var(--h) 85% 55%),#102252 70%)}
+.art span{font-size:64px}.tag{position:absolute;top:10px;left:10px;background:#fff;color:#07112b;font-size:12px;font-weight:600;padding:2px 8px;border-radius:5px}
+.phone{width:min(260px,75vw);aspect-ratio:9/16;margin:auto;border:7px solid #1b2d63;border-radius:34px;overflow:hidden;position:relative;background:radial-gradient(circle at 50% 35%,hsl(var(--h,218) 90% 55%),#081535 75%);display:grid;place-items:center;box-shadow:0 30px 80px #2f7bff44}
+.phone .obj{font-size:90px;animation:pop 3s ease-in-out infinite}.cap{position:absolute;left:16px;right:16px;bottom:34px;text-align:center;font:800 22px/1.2 'Bricolage Grotesque',sans-serif}
+.bar{position:absolute;left:14px;right:14px;bottom:14px;height:4px;background:#fff4}.bar i{display:block;height:100%;background:#fff;animation:run 6s linear infinite}
+.paused *{animation-play-state:paused!important}
+@keyframes pop{50%{transform:scale(1.18) rotate(-5deg)}}@keyframes run{from{width:0}to{width:100%}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}.filters .btn{padding:6px 12px;font-size:13px}
+ul{list-style:none;padding:0}li{border-top:1px solid #ffffff1f;padding:14px 0}li b{color:var(--ice)}
+.logo{width:110px;height:110px;border-radius:24px;background:var(--blue);display:grid;place-items:center;font:800 40px 'Bricolage Grotesque',sans-serif;object-fit:cover;margin-bottom:20px}
+.modal{position:fixed;inset:0;background:#030817ee;z-index:20;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 20px) 18px 30px;text-align:center}.modal p{margin:8px auto}.modal .row{justify-content:center}
+video{width:min(300px,80vw);border-radius:16px}
+.toast{position:fixed;left:16px;right:16px;bottom:0;margin-bottom:calc(env(safe-area-inset-bottom,0px) + 16px);background:#fff;color:#07112b;padding:12px 16px;border-radius:10px;z-index:30}
+@media(min-width:800px){header{display:flex;justify-content:space-between;align-items:center}.hero{grid-template-columns:1.4fr 1fr;min-height:80vh}html{scroll-padding-top:70px}}
+.card,.panel{background:#12275799;backdrop-filter:blur(12px);border:1px solid #ffffff1f}.art img{width:100%;height:170px;object-fit:cover}.art .tag{z-index:1}
+.player{max-width:420px;margin:12px auto;background:#030817}.player video{width:100%;max-height:60vh;border-radius:0}.player input{accent-color:var(--blue)}.player>input{width:100%}.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:8px}.ctl input{width:90px}.player:fullscreen{max-width:none;display:flex;flex-direction:column;justify-content:center}.player:fullscreen video{flex:1;min-height:0;max-height:none}
+dl{max-width:520px;margin:auto;text-align:left}dt{color:var(--ice);font-weight:600;margin-top:12px}
+.panel{max-width:520px;margin:auto;padding:18px;border-radius:16px;text-align:left}.panel label{display:block;margin-top:12px}.panel input:not([type=checkbox]),.panel select,.panel textarea{display:block;width:100%;background:#07112b;color:#fff;border:1px solid #ffffff40;border-radius:8px;padding:10px;font:inherit}
+</style></head><body><div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script>
+// ===== EDIT DI SINI: kontak (WhatsApp angka saja diawali 62, media sosial link https) =====
+const CONFIG = {
+  logo: "",
+  // link gambar logo/foto, mis. "logo.png"
+  whatsapp: "",
+  // angka saja, diawali kode negara (62...)
+  email: "",
+  instagram: "",
+  // link lengkap https://...
+  tiktok: "",
+  facebook: ""
+};
+const SERVICES = [
+  // nama, deskripsi, ikon, warna
+  ["Product Promotional Video", "Video yang menonjolkan fungsi dan keunggulan produk Anda.", "🎬", 218],
+  ["TikTok Video Ads", "Video vertikal dengan pembuka cepat untuk iklan TikTok.", "🎵", 320],
+  ["Facebook Reels Ads Creative", "Materi kreatif iklan untuk penempatan Facebook Reels.", "📣", 205],
+  ["Instagram Reels Content", "Konten Reels yang selaras dengan gaya brand Anda.", "📸", 280],
+  ["YouTube Shorts", "Video pendek untuk mengenalkan produk di YouTube.", "▶️", 355],
+  ["Product Video Editing", "Potong, teks, warna, dan audio dari rekaman Anda.", "✂️", 170]
+];
+// Portofolio: isi video dengan nama file .mp4 asli untuk mengganti animasi
+const PROJECTS = [
+  { title: "Sambal Rumahan", cat: "Food & Beverage", icon: "🌶️", h: 10, desc: "Konsep: close-up tekstur, suapan pertama, ajakan pesan.", scenes: ["Pedasnya terasa", "Cocok untuk semua lauk", "Pesan sekarang"], video: "" },
+  { title: "Serum Harian", cat: "Skincare & Beauty", icon: "🧴", h: 330, desc: "Konsep: tekstur produk dan cara pakai.", scenes: ["Kenali teksturnya", "Mudah dipakai", "Lihat detailnya"], video: "" },
+  { title: "Outfit Santai", cat: "Fashion", icon: "👕", h: 260, desc: "Konsep: pergantian gaya dalam satu produk.", scenes: ["Satu kaos", "Tiga gaya", "Pilih warnamu"], video: "" },
+  { title: "Pel Praktis", cat: "Household Products", icon: "🧹", h: 165, desc: "Konsep: masalah di rumah lalu demonstrasi pakai.", scenes: ["Lantai kotor?", "Begini cara pakainya", "Cek produknya"], video: "" },
+  { title: "Botol Bayi", cat: "Baby Products", icon: "🍼", h: 195, desc: "Konsep: detail bagian produk dan cara membersihkan.", scenes: ["Lihat bagiannya", "Cara membersihkan", "Tanya kami"], video: "" },
+  { title: "Earbuds", cat: "Electronic Products", icon: "🎧", h: 218, desc: "Konsep: unboxing, detail desain, pemakaian.", scenes: ["Buka kotaknya", "Lihat desainnya", "Cek spesifikasi"], video: "" }
+];
+const WHY = [["Creative Concept", "Ide video disusun sesuai produk dan target pembeli."], ["Product-Focused Content", "Produk menjadi pusat perhatian di setiap adegan."], ["Social Media Ready", "Format disiapkan sesuai platform tujuan."], ["Professional Editing", "Perhatian pada ritme, teks, warna, dan suara."], ["Clear Communication", "Brief, revisi, dan jadwal dibahas sejak awal."]];
+const { useState, useEffect } = React;
+const go = (id) => document.getElementById(id).scrollIntoView();
+function Stage({ p, paused }) {
+  const [i, set] = useState(0);
+  useEffect(() => {
+    if (paused) return;
+    const t = setInterval(() => set((n) => (n + 1) % p.scenes.length), 2e3);
+    return () => clearInterval(t);
+  }, [paused, p]);
+  return /* @__PURE__ */ React.createElement("div", { className: "phone" + (paused ? " paused" : ""), style: { "--h": p.h } }, /* @__PURE__ */ React.createElement("span", { className: "tag" }, "DEMO"), /* @__PURE__ */ React.createElement("span", { className: "obj" }, p.icon), /* @__PURE__ */ React.createElement("div", { className: "cap" }, p.scenes[i]), /* @__PURE__ */ React.createElement("div", { className: "bar" }, /* @__PURE__ */ React.createElement("i", null)));
+}
+const CATS = { "Food & Beverage": "Food", "Skincare & Beauty": "Beauty", "Fashion": "Fashion", "Baby Products": "Baby", "Household Products": "Household", "Electronic Products": "Electronics" };
+const PLATS = ["TikTok", "Facebook Reels", "Instagram Reels", "YouTube Shorts"];
+const KEY = "mardin-projects-v2", MB = 1048576;
+const PUBLISHED = null;
+// Tempel "data publikasi" mengganti null di bawah
+const base = PUBLISHED || PROJECTS.map((p, i) => ({ id: "d" + i, platform: PLATS[i % 4], duration: "Rencana 15 detik", goal: "Mengenalkan produk dan mengajak calon pembeli bertanya.", ad: "Video vertikal 9:16: pembuka, demonstrasi produk, ajakan bertindak.", demo: true, thumb: "", ...p, url: p.video || "" }));
+const load = () => {
+  try {
+    const v = JSON.parse(localStorage.getItem(KEY));
+    return Array.isArray(v) ? v : base;
+  } catch (e) {
+    return base;
+  }
+};
+const okUrl = (u) => /^(https:\/\/|(?![a-z]+:|\/\/))\S+\.mp4(\?\S*)?$/i.test(u);
+const time = (s) => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+const isDemo = (p) => p.demo || !p.video;
+function Player({ src, auto }) {
+  const box = React.useRef(), v = React.useRef();
+  const [on, setOn] = useState(false), [t, setT] = useState(0), [d, setD] = useState(0), [vol, setVol] = useState(1), [note, setNote] = useState("");
+  const toggle = () => v.current.paused ? v.current.play().catch(() => setNote("Video tidak bisa diputar.")) : v.current.pause();
+  const full = () => {
+    const fail = () => setNote("Layar penuh tidak didukung di tampilan ini.");
+    if (document.fullscreenElement) return document.exitFullscreen();
+    if (box.current.requestFullscreen) box.current.requestFullscreen().catch(fail);
+    else if (v.current.webkitEnterFullscreen) v.current.webkitEnterFullscreen();
+    else fail();
+  };
+  return /* @__PURE__ */ React.createElement("div", { className: "player", ref: box }, /* @__PURE__ */ React.createElement("video", { ref: v, src, autoPlay: auto, playsInline: true, onClick: toggle, onPlay: () => setOn(true), onPause: () => setOn(false), onTimeUpdate: () => setT(v.current.currentTime), onLoadedMetadata: () => setD(v.current.duration), onError: () => setNote("Video gagal dimuat. Periksa format MP4 atau link.") }), /* @__PURE__ */ React.createElement("input", { type: "range", "aria-label": "Progress", min: "0", max: d || 0, step: "0.1", value: t, onChange: (e) => {
+    v.current.currentTime = +e.target.value;
+    setT(+e.target.value);
+  } }), /* @__PURE__ */ React.createElement("div", { className: "ctl" }, /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: toggle }, on ? "Pause" : "Play"), /* @__PURE__ */ React.createElement("span", null, time(t), " / ", time(d || 0)), /* @__PURE__ */ React.createElement("label", null, "Volume ", /* @__PURE__ */ React.createElement("input", { type: "range", "aria-label": "Volume", min: "0", max: "1", step: "0.05", value: vol, onChange: (e) => {
+    setVol(+e.target.value);
+    v.current.volume = +e.target.value;
+    v.current.muted = false;
+  } })), /* @__PURE__ */ React.createElement("button", { className: "btn ghost", onClick: full }, "Fullscreen")), note && /* @__PURE__ */ React.createElement("p", { role: "alert" }, note));
+}
+function Modal({ p, detail, close }) {
+  const [paused, set] = useState(false);
+  useEffect(() => {
+    const k = (e) => e.key === "Escape" && close();
+    addEventListener("keydown", k);
+    document.body.style.overflow = "hidden";
+    return () => {
+      removeEventListener("keydown", k);
+      document.body.style.overflow = "";
+    };
+  }, []);
+  return /* @__PURE__ */ React.createElement("div", { className: "modal", role: "dialog", "aria-modal": "true" }, /* @__PURE__ */ React.createElement("h3", null, p.title, isDemo(p) ? " (DEMO)" : ""), p.video ? /* @__PURE__ */ React.createElement(Player, { src: p.video, auto: !detail }) : /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(Stage, { p: { h: 218, icon: "🎬", scenes: [p.title], ...p }, paused }), /* @__PURE__ */ React.createElement("p", null, "Animasi DEMO, belum ada video MP4."), /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: () => set(!paused) }, paused ? "Putar" : "Jeda")), detail && /* @__PURE__ */ React.createElement("dl", null, [["Tujuan promosi", p.goal], ["Konsep kreatif", p.desc], ["Platform target", p.platform], ["Deskripsi materi iklan", p.ad]].map(([a, b]) => /* @__PURE__ */ React.createElement("div", { key: a }, /* @__PURE__ */ React.createElement("dt", null, a), /* @__PURE__ */ React.createElement("dd", null, b || "Belum diisi")))), /* @__PURE__ */ React.createElement("div", { className: "row" }, /* @__PURE__ */ React.createElement("button", { className: "btn ghost close", onClick: close }, "Tutup")));
+}
+const blank = { title: "", cat: "Food & Beverage", platform: "TikTok", desc: "", goal: "", ad: "", duration: "", video: "", url: "", thumb: "", demo: true };
+function Admin({ list, save, close }) {
+  const [f, setF] = useState(blank), [msg, setMsg] = useState(""), [del, setDel] = useState(""), [code, setCode] = useState("");
+  const up = (o) => setF((x) => ({ ...x, ...o }));
+  const field = (k, label, area) => /* @__PURE__ */ React.createElement("label", null, label, area ? /* @__PURE__ */ React.createElement("textarea", { name: k, value: f[k], onChange: (e) => up({ [k]: e.target.value }) }) : /* @__PURE__ */ React.createElement("input", { name: k, value: f[k], onChange: (e) => up({ [k]: e.target.value }) }));
+  const pick = (k, label, opts) => /* @__PURE__ */ React.createElement("label", null, label, /* @__PURE__ */ React.createElement("select", { name: k, value: f[k], onChange: (e) => up({ [k]: e.target.value }) }, opts.map((o) => /* @__PURE__ */ React.createElement("option", { key: o }, o))));
+  const video = (e) => {
+    const x = e.target.files[0];
+    if (!x) return;
+    if (!/\.mp4$/i.test(x.name) || x.type && x.type !== "video/mp4" || x.size > 100 * MB) {
+      e.target.value = "";
+      return setMsg("Video harus MP4, maksimal 100 MB.");
+    }
+    const src = URL.createObjectURL(x), m = document.createElement("video");
+    m.onloadedmetadata = () => up({ duration: Math.round(m.duration) + " detik" });
+    m.src = src;
+    up({ video: src, url: "" });
+    setMsg("Video siap (sementara).");
+  };
+  const thumb = (e) => {
+    const x = e.target.files[0];
+    if (!x) return;
+    const bad = () => {
+      e.target.value = "";
+      setMsg("Thumbnail harus JPG, PNG, atau WebP, maksimal 5 MB.");
+    };
+    if (!/^image\/(jpeg|png|webp)$/.test(x.type) || x.size > 5 * MB) return bad();
+    const img = new Image(), src = URL.createObjectURL(x);
+    img.onerror = bad;
+    img.onload = () => {
+      const c = document.createElement("canvas"), s = Math.min(1, 480 / img.width);
+      c.width = img.width * s;
+      c.height = img.height * s;
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      up({ thumb: c.toDataURL("image/jpeg", 0.75) });
+      URL.revokeObjectURL(src);
+      setMsg("Thumbnail siap.");
+    };
+    img.src = src;
+  };
+  const submit = () => {
+    const url = f.url.trim();
+    if (!f.title.trim() || !f.desc.trim()) return setMsg("Isi nama proyek dan deskripsi.");
+    if (url && !okUrl(url)) return setMsg("URL harus https atau nama file, berakhiran .mp4");
+    const item = { ...f, url, video: url || (f.video.startsWith("blob:") ? f.video : ""), id: f.id || "u" + Date.now() };
+    const ok = save(f.id ? list.map((p) => p.id === f.id ? item : p) : [item, ...list]);
+    setF(blank);
+    setMsg(ok ? "Proyek disimpan di browser ini." : "Penyimpanan penuh atau diblokir. Hanya tersimpan sementara.");
+  };
+  return /* @__PURE__ */ React.createElement("div", { className: "modal admin", role: "dialog", "aria-modal": "true" }, /* @__PURE__ */ React.createElement("div", { className: "panel" }, /* @__PURE__ */ React.createElement("h2", null, "Kelola Proyek"), /* @__PURE__ */ React.createElement("p", null, "Perubahan hanya tersimpan di browser ini. Video dari HP hilang saat halaman dimuat ulang; penyimpanan permanen butuh hosting atau backend."), /* @__PURE__ */ React.createElement("div", { key: f.id || list.length }, field("title", "Nama proyek"), field("desc", "Deskripsi konsep", true), field("goal", "Tujuan promosi"), field("ad", "Deskripsi materi iklan", true), pick("cat", "Kategori", Object.keys(CATS)), pick("platform", "Platform", PLATS), field("duration", "Durasi"), /* @__PURE__ */ React.createElement("label", null, "Upload MP4 (maks. 100 MB)", /* @__PURE__ */ React.createElement("input", { type: "file", name: "video", accept: "video/mp4", onChange: video })), field("url", "Atau URL video MP4"), /* @__PURE__ */ React.createElement("label", null, "Upload thumbnail (maks. 5 MB)", /* @__PURE__ */ React.createElement("input", { type: "file", name: "thumb", accept: "image/jpeg,image/png,image/webp", onChange: thumb })), /* @__PURE__ */ React.createElement("label", { className: "check" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: f.demo, onChange: (e) => up({ demo: e.target.checked }) }), " Beri label DEMO")), /* @__PURE__ */ React.createElement("p", { role: "status" }, msg), /* @__PURE__ */ React.createElement("div", { className: "row" }, /* @__PURE__ */ React.createElement("button", { className: "btn save", onClick: submit }, f.id ? "Simpan perubahan" : "Simpan proyek"), /* @__PURE__ */ React.createElement("button", { className: "btn ghost", onClick: () => {
+    setF(blank);
+    setMsg("");
+  } }, "Kosongkan"), /* @__PURE__ */ React.createElement("button", { className: "btn ghost close", onClick: close }, "Tutup")), /* @__PURE__ */ React.createElement("ul", null, list.map((p) => /* @__PURE__ */ React.createElement("li", { key: p.id }, p.title, /* @__PURE__ */ React.createElement("div", { className: "row" }, /* @__PURE__ */ React.createElement("button", { className: "btn ghost edit", onClick: () => {
+    setF({ ...blank, ...p, url: p.url || "" });
+    setMsg("Mengedit " + p.title);
+  } }, "Edit"), /* @__PURE__ */ React.createElement("button", { className: "btn ghost del", onClick: () => {
+    if (del !== p.id) return setDel(p.id);
+    save(list.filter((x) => x.id !== p.id));
+    if (f.id === p.id) setF(blank);
+  } }, del === p.id ? "Ketuk lagi untuk hapus" : "Hapus"))))), /* @__PURE__ */ React.createElement("div", { className: "row" }, /* @__PURE__ */ React.createElement("button", { className: "btn ghost export", onClick: () => setCode(JSON.stringify(list.map((p) => ({ ...p, video: p.url || "" })))) }, "Buat data publikasi"), /* @__PURE__ */ React.createElement("button", { className: "btn ghost", onClick: () => {
+    save(base);
+    try {
+      localStorage.removeItem(KEY);
+    } catch (e) {
+    }
+    setMsg("Kembali ke data di index.html.");
+  } }, "Reset ke contoh")), code && /* @__PURE__ */ React.createElement("label", null, "Salin semua, lalu tempel mengganti PUBLISHED = null di index.html", /* @__PURE__ */ React.createElement("textarea", { readOnly: true, value: code, onFocus: (e) => e.target.select() }))));
+}
+function Portfolio() {
+  const [list, setList] = useState(load), [cat, setCat] = useState("All Projects"), [plat, setPlat] = useState("All Platforms"), [open, setOpen] = useState(null), [admin, setAdmin] = useState(false);
+  const save = (next) => {
+    setList(next);
+    try {
+      localStorage.setItem(KEY, JSON.stringify(next.map((p) => ({ ...p, video: p.url || p.video.startsWith("blob:") ? p.url || "" : p.video }))));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  };
+  const bar = (items, cur, set, cls) => /* @__PURE__ */ React.createElement("div", { className: "filters " + cls }, items.map(([v, l]) => /* @__PURE__ */ React.createElement("button", { key: v, className: "btn" + (v === cur ? "" : " ghost"), "aria-pressed": v === cur, onClick: () => set(v) }, l)));
+  const shown = list.filter((p) => (cat === "All Projects" || p.cat === cat) && (plat === "All Platforms" || p.platform === plat));
+  return /* @__PURE__ */ React.createElement("section", { id: "portfolio" }, /* @__PURE__ */ React.createElement("h2", null, "Video Portfolio"), bar([["All Projects", "All Projects"], ...Object.entries(CATS)], cat, setCat, "cats"), bar(["All Platforms", ...PLATS].map((x) => [x, x]), plat, setPlat, "plats"), !shown.length && /* @__PURE__ */ React.createElement("p", null, "Belum ada proyek untuk filter ini. Pilih kategori atau platform lain."), /* @__PURE__ */ React.createElement("div", { className: "grid" }, shown.map((p) => /* @__PURE__ */ React.createElement("article", { className: "card project", key: p.id }, /* @__PURE__ */ React.createElement("div", { className: "art", style: { "--h": p.h || 218 } }, isDemo(p) && /* @__PURE__ */ React.createElement("b", { className: "tag" }, "DEMO"), p.thumb ? /* @__PURE__ */ React.createElement("img", { src: p.thumb, alt: "Thumbnail " + p.title }) : /* @__PURE__ */ React.createElement("span", null, p.icon || "🎬")), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", null, p.title), /* @__PURE__ */ React.createElement("p", null, /* @__PURE__ */ React.createElement("b", null, p.cat), /* @__PURE__ */ React.createElement("br", null), p.platform, ", ", p.duration || "durasi belum diisi", /* @__PURE__ */ React.createElement("br", null), p.desc), /* @__PURE__ */ React.createElement("div", { className: "row" }, /* @__PURE__ */ React.createElement("button", { className: "btn play", onClick: () => setOpen({ p }) }, "Play Preview"), /* @__PURE__ */ React.createElement("button", { className: "btn ghost view", onClick: () => setOpen({ p, detail: true }) }, "View Details")))))), /* @__PURE__ */ React.createElement("div", { className: "row" }, /* @__PURE__ */ React.createElement("button", { className: "btn ghost manage", onClick: () => setAdmin(true) }, "Kelola Proyek")), open && /* @__PURE__ */ React.createElement(Modal, { ...open, close: () => setOpen(null) }), admin && /* @__PURE__ */ React.createElement(Admin, { list, save, close: () => setAdmin(false) }));
+}
+function App() {
+  const [cat, setCat] = useState("Semua"), [open, setOpen] = useState(null), [msg, setMsg] = useState("");
+  useEffect(() => {
+    if (!msg) return;
+    const t = setTimeout(() => setMsg(""), 3500);
+    return () => clearTimeout(t);
+  }, [msg]);
+  const contact = (name, key) => {
+    const v = CONFIG[key];
+    if (!v) return setMsg(name + " belum diisi oleh pemilik website.");
+    if (key === "email") location.href = "mailto:" + v;
+    else window.open(key === "whatsapp" ? "https://wa.me/" + v.replace(/\D/g, "") : v, "_blank", "noopener");
+  };
+  return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("header", null, /* @__PURE__ */ React.createElement("b", null, "MARDIN DIGITAL MARKETING"), /* @__PURE__ */ React.createElement("nav", null, [["home", "Home"], ["about", "About"], ["services", "Services"], ["portfolio", "Portfolio"], ["why", "Why Us"], ["contact", "Contact"]].map(([id, l]) => /* @__PURE__ */ React.createElement("button", { key: id, onClick: () => go(id) }, l)))), /* @__PURE__ */ React.createElement("section", { id: "home", className: "hero" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", null, "MARDIN DIGITAL MARKETING"), /* @__PURE__ */ React.createElement("h1", null, "Make Your Product Impossible to Ignore."), /* @__PURE__ */ React.createElement("p", null, "Kami membantu UMKM dan online shop membuat konten video promosi yang kreatif, menarik, dan siap digunakan di berbagai platform media sosial."), /* @__PURE__ */ React.createElement("div", { className: "row" }, /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: () => go("portfolio") }, "Explore Our Work"), /* @__PURE__ */ React.createElement("button", { className: "btn ghost", onClick: () => go("services") }, "Our Services"), /* @__PURE__ */ React.createElement("button", { className: "btn ghost", onClick: () => go("contact") }, "Contact Us"))), /* @__PURE__ */ React.createElement(Stage, { p: { h: 218, icon: "🛍️", scenes: ["Produk Anda", "Cerita yang menarik", "Siap diunggah"] } })), /* @__PURE__ */ React.createElement("section", { id: "about" }, CONFIG.logo ? /* @__PURE__ */ React.createElement("img", { className: "logo", src: CONFIG.logo, alt: "Logo MARDIN" }) : /* @__PURE__ */ React.createElement("div", { className: "logo" }, "MD"), /* @__PURE__ */ React.createElement("h2", null, "About Us"), /* @__PURE__ */ React.createElement("p", null, "MARDIN DIGITAL MARKETING adalah creative digital marketing studio yang berfokus pada pembuatan video promosi produk dan konten media sosial untuk UMKM dan online shop.")), /* @__PURE__ */ React.createElement("section", { id: "services" }, /* @__PURE__ */ React.createElement("h2", null, "Our Services"), /* @__PURE__ */ React.createElement("div", { className: "grid" }, SERVICES.map(([n, d, ic, hue]) => /* @__PURE__ */ React.createElement("article", { className: "card", key: n }, /* @__PURE__ */ React.createElement("div", { className: "art", style: { "--h": hue } }, /* @__PURE__ */ React.createElement("span", null, ic)), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", null, n), /* @__PURE__ */ React.createElement("p", null, d)))))), React.createElement(Portfolio, null), /* @__PURE__ */ React.createElement("section", { id: "why" }, /* @__PURE__ */ React.createElement("h2", null, "Why Choose Us"), /* @__PURE__ */ React.createElement("ul", null, WHY.map(([a, b]) => /* @__PURE__ */ React.createElement("li", { key: a }, /* @__PURE__ */ React.createElement("b", null, a), /* @__PURE__ */ React.createElement("p", null, b))))), /* @__PURE__ */ React.createElement("section", { id: "contact" }, /* @__PURE__ */ React.createElement("h2", null, "Contact Us"), /* @__PURE__ */ React.createElement("p", null, "Ceritakan produk Anda dan video yang Anda butuhkan."), /* @__PURE__ */ React.createElement("div", { className: "row" }, [["WhatsApp", "whatsapp"], ["Email", "email"], ["Instagram", "instagram"], ["TikTok", "tiktok"], ["Facebook", "facebook"]].map(([n, k], i) => /* @__PURE__ */ React.createElement("button", { key: k, className: "btn contact" + (i ? " ghost" : ""), onClick: () => contact(n, k) }, n)))), /* @__PURE__ */ React.createElement("footer", null, /* @__PURE__ */ React.createElement("p", null, "MARDIN DIGITAL MARKETING. Creative Videos That Help Businesses Grow.")), msg && /* @__PURE__ */ React.createElement("div", { className: "toast", role: "status" }, msg));
+}
+ReactDOM.createRoot(document.getElementById("root")).render(/* @__PURE__ */ React.createElement(App, null));
+</script></body></html>
