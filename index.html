@@ -51,6 +51,7 @@ a.btn{text-decoration:none;display:inline-block}
 .ad{padding:20px;overflow:hidden}.ad img{max-width:100%;max-height:45%;object-fit:contain}.ad p{margin:0}.tabs{margin-top:16px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}.stats div{background:#07112b;border-radius:10px;padding:12px;text-align:center;font-size:13px}.stats strong{display:block;font-size:28px;color:var(--ice)}footer .btn{margin-bottom:16px;display:block}
 .db{font-size:12px;color:var(--ice);margin-bottom:12px;overflow-wrap:anywhere}.dash .panel::after{content:""}
 .entry{text-align:center;padding:0 16px 32px}.work{text-align:left}.work textarea.out{font-size:13px}.remind{background:#2f7bff33;border-radius:8px;padding:10px}
+.panel.wide{max-width:760px}.s3{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}.chart{width:100%;height:auto;background:#07112b;border-radius:10px}.hint,.empty,.loading{font-size:13px;color:var(--ice)}.filters label{margin:0 8px 8px 0;font-size:13px}.ana input[type=date]{width:auto}.entry+.entry{padding-top:0}
 </style></head><body><div id="root"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
@@ -383,7 +384,7 @@ function DashButton() {
 }
 // ===== SUPABASE: tempel Publishable Key (sb_publishable_...). JANGAN pakai secret/service_role =====
 const SUPABASE_URL = "https://ecritjlhjqneedlqvriw.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_IaOORK-xdUfDxQeeRvV8Lw_thsnSjrE";
+const SUPABASE_PUBLISHABLE_KEY = "SUPABASE_PUBLISHABLE_KEY";
 const sb = SUPABASE_PUBLISHABLE_KEY.startsWith("sb_publishable_") && window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
 const C = { status: sb ? "menghubungkan..." : SUPABASE_PUBLISHABLE_KEY.startsWith("sb_publishable_") ? "library Supabase gagal dimuat, cek internet lalu muat ulang" : "belum dikonfigurasi (mode lokal)", rows: {}, admin: false, email: "", pending: 0, queue: Promise.resolve() };
 const ping = () => dispatchEvent(new Event("mardin"));
@@ -727,4 +728,165 @@ ${tags}`;
   ReactDOM.createRoot(el).render(/* @__PURE__ */ React.createElement(Entry, null));
 })();
 </script>
+<script>
+// ===== PHASE 6: Analytics =====
+(() => {
+  const pad = (n) => String(n).padStart(2, "0"), ymd = (d) => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()), add = (s, n) => {
+    const d = /* @__PURE__ */ new Date(s + "T00:00:00");
+    d.setDate(d.getDate() + n);
+    return ymd(d);
+  };
+  const days = (a, b) => {
+    const o = [];
+    for (let d = a; d <= b && o.length < 400; d = add(d, 1)) o.push(d);
+    return o;
+  };
+  const sum = (l, k) => l.reduce((t, x) => t + (Number(x[k]) || 0), 0), nf = (n) => Number(n).toLocaleString("id-ID");
+  const KINDS = { content: "Konten", campaign: "Kampanye", activity: "Aktivitas" }, PLAT = ["", "Instagram", "Facebook", "TikTok", "YouTube Shorts", "Shopee"];
+  const NUM = ["views", "likes", "clicks", "spend", "result"], blank = { kind: "content", entry_date: ymd(/* @__PURE__ */ new Date()), title: "", platform: "", views: "0", likes: "0", clicks: "0", spend: "0", result: "0", notes: "" };
+  function Chart({ data, type, label }) {
+    const [sel, setSel] = useState(null), max = Math.max(1, ...data.map((d) => d.v)), n = data.length, W = 300, H = 110, bw = W / Math.max(n, 1);
+    if (!data.some((d) => d.v > 0)) return /* @__PURE__ */ React.createElement("p", { className: "empty" }, "Belum ada data untuk ", label, ".");
+    const pts = data.map((d, i) => [(i + 0.5) * bw, H - d.v / max * (H - 8) - 2]);
+    return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": label, className: "chart" }, type === "line" && /* @__PURE__ */ React.createElement("polyline", { fill: "none", stroke: "#2f7bff", strokeWidth: "2", points: pts.map((p) => p.join(",")).join(" ") }), data.map((d, i) => /* @__PURE__ */ React.createElement("g", { key: i, onClick: () => setSel(d) }, /* @__PURE__ */ React.createElement("rect", { x: i * bw, y: "0", width: bw, height: H, fill: "transparent" }), type === "bar" ? /* @__PURE__ */ React.createElement("rect", { x: i * bw + 1, y: H - d.v / max * (H - 8) - 2, width: Math.max(bw - 2, 1), height: d.v / max * (H - 8), fill: sel === d ? "#9fc2ff" : "#2f7bff" }) : /* @__PURE__ */ React.createElement("circle", { cx: pts[i][0], cy: pts[i][1], r: n > 40 ? 1 : 3, fill: "#9fc2ff" })))), /* @__PURE__ */ React.createElement("p", { className: "hint" }, sel ? sel.l + ": " + nf(sel.v) : "Ketuk grafik untuk melihat angka. Maks: " + nf(max)));
+  }
+  function Analytics({ close }) {
+    useData();
+    const [from, setFrom] = useState(add(ymd(/* @__PURE__ */ new Date()), -29)), [to, setTo] = useState(ymd(/* @__PURE__ */ new Date())), [ws, setWs] = useState([]), [en, setEn] = useState([]), [vis, setVis] = useState([]), [load, setLoad] = useState(true), [err, setErr] = useState([]), [tab, setTab] = useState("Ringkasan");
+    const [f, setF] = useState(blank), [id, setId] = useState(null), [msg, setMsg] = useState(""), [del, setDel] = useState(""), [busy, setBusy] = useState(false), [per, setPer] = useState("harian"), [rd, setRd] = useState(ymd(/* @__PURE__ */ new Date()));
+    const reload = async () => {
+      if (!C.admin) {
+        setLoad(false);
+        return;
+      }
+      setLoad(true);
+      const e = [];
+      const a = await sb.from("workspace").select("id,kind,data");
+      if (a.error) e.push("Workspace: " + a.error.message);
+      else setWs(a.data);
+      const b = await sb.from("analytics_entries").select("*").order("entry_date");
+      if (b.error) e.push("Statistik: " + b.error.message + " (sudahkah phase6.sql dijalankan?)");
+      else setEn(b.data);
+      const c = await sb.rpc("visitors_by_day", { d1: from, d2: to });
+      if (c.error) e.push("Kunjungan: " + c.error.message + " (sudahkah phase6.sql dijalankan?)");
+      else setVis(c.data);
+      setErr(e);
+      setLoad(false);
+    };
+    useEffect(() => {
+      reload();
+      document.addEventListener("visibilitychange", reload);
+      return () => document.removeEventListener("visibilitychange", reload);
+    }, [C.admin, from, to]);
+    useEffect(() => {
+      document.body.style.overflow = "hidden";
+      return () => {
+        document.body.style.overflow = "";
+      };
+    }, []);
+    const bad = from > to, inR = (d) => d >= from && d <= to, ent = en.filter((x) => inR(x.entry_date)), cal = ws.filter((r) => r.kind === "calendar").map((r) => r.data), cam = ws.filter((r) => r.kind === "campaigns").map((r) => r.data);
+    const dl = bad ? [] : days(from, to), vm = Object.fromEntries(vis.map((v) => [v.day, Number(v.visitors)]));
+    const visD = dl.map((d) => ({ l: d, v: vm[d] || 0 })), grow = dl.map((d) => ({ l: d, v: cal.filter((c) => (c.date || "").slice(0, 10) <= d && c.date).length })), act = dl.map((d) => ({ l: d, v: ent.filter((x) => x.entry_date === d).length }));
+    const cp = {};
+    ent.filter((x) => x.kind === "campaign").forEach((x) => {
+      cp[x.title] = (cp[x.title] || 0) + x.result;
+    });
+    const camD = Object.entries(cp).map(([l, v]) => ({ l, v }));
+    const ce = ent.filter((x) => x.kind === "content").sort((a, b) => b.views - a.views), count = (l, k) => Object.entries(l.reduce((o, x) => (o[x[k] || "-"] = (o[x[k] || "-"] || 0) + 1, o), {}));
+    const camS = (k) => cam.filter((c) => c.status === k).length;
+    const upd = (o) => setF((x) => ({ ...x, ...o }));
+    const save = async () => {
+      const t = f.title.trim();
+      if (!t || t.length > 120) return setMsg("Judul wajib diisi, maksimal 120 karakter.");
+      if (!/^\d{4}-\d\d-\d\d$/.test(f.entry_date) || isNaN(new Date(f.entry_date))) return setMsg("Tanggal tidak valid.");
+      for (const k of NUM) if (!(Number(f[k]) >= 0) || Number(f[k]) > 1e9 || f[k] === "") return setMsg(k + " harus angka 0 atau lebih.");
+      if (["views", "likes", "clicks", "result"].some((k) => !Number.isInteger(Number(f[k])))) return setMsg("Tayangan, suka, klik, dan hasil harus bilangan bulat.");
+      const row = { kind: f.kind, entry_date: f.entry_date, title: t, platform: f.platform, notes: f.notes.slice(0, 1e3) };
+      NUM.forEach((k) => row[k] = Number(f[k]));
+      const old = en.find((x) => x.id === id);
+      if (id && !old) return setMsg("Data sudah dihapus di perangkat lain. Ketuk Batal.");
+      setBusy(true);
+      setMsg("Menyimpan...");
+      let r;
+      try {
+        r = await (old ? sb.from("analytics_entries").update({ ...row, version: old.version + 1 }).eq("id", id).eq("version", old.version) : sb.from("analytics_entries").insert(row)).select("id");
+      } catch (x) {
+        r = { error: x };
+      }
+      setBusy(false);
+      if (r.error) return setMsg(r.error.code === "23505" ? "Data yang sama sudah ada (tanggal, judul, dan platform). Isian dipertahankan." : "GAGAL menyimpan: " + r.error.message + ". Isian dipertahankan.");
+      if (!r.data.length) return setMsg("GAGAL: data diubah di perangkat lain atau akses ditolak. Isian dipertahankan.");
+      setMsg("Berhasil disimpan ke Supabase.");
+      setF(blank);
+      setId(null);
+      reload();
+    };
+    const remove = async (x) => {
+      if (del !== x.id) return setDel(x.id);
+      const r = await sb.from("analytics_entries").delete().eq("id", x.id).select("id");
+      setDel("");
+      setMsg(r.error || !r.data.length ? "GAGAL menghapus: " + (r.error?.message || "akses ditolak") : "Berhasil dihapus.");
+      reload();
+    };
+    const [ra, rb] = per === "harian" ? [rd, rd] : per === "mingguan" ? [add(rd, -6), rd] : [rd.slice(0, 8) + "01", ymd(new Date(+rd.slice(0, 4), +rd.slice(5, 7), 0))];
+    const rep = en.filter((x) => x.entry_date >= ra && x.entry_date <= rb), rv = sum(vis.filter((v) => v.day >= ra && v.day <= rb), "visitors");
+    const repOk = ra >= from && rb <= to, calP = cal.filter((c) => c.date && c.date.slice(0, 10) >= ra && c.date.slice(0, 10) <= rb);
+    const csv = () => {
+      const q = (v) => {
+        let s = String(v ?? "");
+        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+        return '"' + s.replace(/"/g, '""') + '"';
+      }, h = ["Jenis", "Tanggal", "Judul", "Platform", "Tayangan", "Suka", "Klik", "Biaya", "Hasil", "Catatan"];
+      const rows = [["Laporan " + per, ra + " s/d " + rb], ["Kunjungan unik harian", repOk ? rv : "di luar rentang filter"], [], h, ...rep.map((x) => [KINDS[x.kind], x.entry_date, x.title, x.platform, x.views, x.likes, x.clicks, x.spend, x.result, x.notes])];
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob(["\uFEFF" + rows.map((r) => r.map(q).join(",")).join("\r\n")], { type: "text/csv" }));
+      a.download = "laporan-" + per + "-" + ra + ".csv";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    };
+    const card = (a, b) => /* @__PURE__ */ React.createElement("div", { key: a }, /* @__PURE__ */ React.createElement("strong", null, b), a);
+    const T = ["Ringkasan", "Grafik", "Konten", "Kampanye", "Input", "Laporan"];
+    return /* @__PURE__ */ React.createElement("div", { className: "modal ana", role: "dialog", "aria-modal": "true" }, /* @__PURE__ */ React.createElement("div", { className: "panel wide" }, /* @__PURE__ */ React.createElement("h2", null, "Analytics"), /* @__PURE__ */ React.createElement("button", { className: "btn ghost close", onClick: close }, "Tutup Analytics"), !C.admin ? /* @__PURE__ */ React.createElement("p", { className: "locked" }, "Analytics bersifat pribadi. Login admin dulu di Dashboard Admin, tab Cloud.") : /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "filters" }, /* @__PURE__ */ React.createElement("label", null, "Dari", /* @__PURE__ */ React.createElement("input", { type: "date", name: "from", value: from, onChange: (e) => setFrom(e.target.value) })), /* @__PURE__ */ React.createElement("label", null, "Sampai", /* @__PURE__ */ React.createElement("input", { type: "date", name: "to", value: to, onChange: (e) => setTo(e.target.value) }))), /* @__PURE__ */ React.createElement("div", { className: "filters" }, [7, 30, 90].map((n) => /* @__PURE__ */ React.createElement("button", { key: n, className: "btn ghost", onClick: () => {
+      setTo(ymd(/* @__PURE__ */ new Date()));
+      setFrom(add(ymd(/* @__PURE__ */ new Date()), -(n - 1)));
+    } }, n, " hari")), /* @__PURE__ */ React.createElement("button", { className: "btn ghost refresh", onClick: reload }, "Muat ulang")), bad && /* @__PURE__ */ React.createElement("p", { role: "alert" }, "Tanggal awal harus sebelum tanggal akhir."), err.map((e) => /* @__PURE__ */ React.createElement("p", { key: e, role: "alert" }, e)), load && /* @__PURE__ */ React.createElement("p", { className: "loading" }, "Memuat data..."), /* @__PURE__ */ React.createElement("div", { className: "filters tabs" }, T.map((t) => /* @__PURE__ */ React.createElement("button", { key: t, className: "btn" + (t === tab ? "" : " ghost"), onClick: () => setTab(t) }, t))), tab === "Ringkasan" && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "stats s3" }, [["Kunjungan unik harian", sum(visD, "v")], ["Total konten", cal.length], ["Total kampanye", cam.length], ["Total klien", ws.filter((r) => r.kind === "clients").length], ["Catatan aktivitas", en.length]].map(([a, b]) => card(a, nf(b)))), /* @__PURE__ */ React.createElement("p", null, "Kunjungan dihitung per browser per hari sejak phase6.sql aktif, tanpa data pribadi; bot dan pemblokir iklan bisa memengaruhi angka. Total konten, kampanye, dan klien berasal dari Workspace.")), tab === "Grafik" && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", null, "Kunjungan harian"), /* @__PURE__ */ React.createElement(Chart, { data: visD, type: "line", label: "kunjungan" }), /* @__PURE__ */ React.createElement("h3", null, "Konten terjadwal (kumulatif)"), /* @__PURE__ */ React.createElement(Chart, { data: grow, type: "line", label: "konten" }), /* @__PURE__ */ React.createElement("h3", null, "Hasil kampanye (dari input)"), /* @__PURE__ */ React.createElement(Chart, { data: camD, type: "bar", label: "kampanye" }), /* @__PURE__ */ React.createElement("h3", null, "Aktivitas pemasaran per hari"), /* @__PURE__ */ React.createElement(Chart, { data: act, type: "bar", label: "aktivitas" })), tab === "Konten" && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "stats s3" }, card("Dipublikasikan", cal.filter((c) => c.status === "selesai").length), card("Jadwal total", cal.length)), /* @__PURE__ */ React.createElement("p", null, "Status: ", count(cal, "status").map(([k, v]) => k + " " + v).join(", ") || "belum ada", ". Platform: ", count(cal, "platform").map(([k, v]) => k + " " + v).join(", ") || "belum ada", "."), ce.length ? /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", null, "Terbaik (tayangan)"), ce.slice(0, 3).map((x) => /* @__PURE__ */ React.createElement("p", { key: x.id }, x.title, " (", x.platform || "-", "): ", nf(x.views), " tayangan")), ce.length > 1 && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", null, "Terendah"), [...ce].reverse().slice(0, Math.min(3, ce.length - 1)).map((x) => /* @__PURE__ */ React.createElement("p", { key: x.id }, x.title, " (", x.platform || "-", "): ", nf(x.views), " tayangan")))) : /* @__PURE__ */ React.createElement("p", { className: "empty" }, "Belum ada data performa. Tambahkan lewat tab Input.")), tab === "Kampanye" && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "stats s3" }, card("Aktif (proses)", camS("proses")), card("Selesai", camS("selesai")), card("Draft", camS("draft"))), /* @__PURE__ */ React.createElement("p", null, "Total anggaran tercatat: Rp", nf(sum(cam, "budget")), ". Biaya dari input statistik: Rp", nf(sum(ent.filter((x) => x.kind === "campaign"), "spend")), "."), Object.keys(cp).length ? Object.keys(cp).map((k) => {
+      const l = ent.filter((x) => x.kind === "campaign" && x.title === k);
+      return /* @__PURE__ */ React.createElement("p", { key: k }, /* @__PURE__ */ React.createElement("b", null, k), ": hasil ", nf(sum(l, "result")), ", klik ", nf(sum(l, "clicks")), ", biaya Rp", nf(sum(l, "spend")));
+    }) : /* @__PURE__ */ React.createElement("p", { className: "empty" }, "Belum ada hasil kampanye yang diinput.")), tab === "Input" && /* @__PURE__ */ React.createElement("div", null, [["kind", "Jenis", Object.keys(KINDS)], ["entry_date", "Tanggal", "date"], ["title", "Judul konten / kampanye / aktivitas"], ["platform", "Platform", PLAT], ...NUM.map((k) => [k, { views: "Tayangan", likes: "Suka", clicks: "Klik", spend: "Biaya (Rp)", result: "Hasil (mis. pesanan)" }[k], "number"]), ["notes", "Catatan", "area"]].map(([k, l, t]) => /* @__PURE__ */ React.createElement("label", { key: k }, l, Array.isArray(t) ? /* @__PURE__ */ React.createElement("select", { name: k, value: f[k], onChange: (e) => upd({ [k]: e.target.value }) }, t.map((o) => /* @__PURE__ */ React.createElement("option", { key: o, value: o }, k === "kind" ? KINDS[o] : o || "(tanpa platform)"))) : t === "area" ? /* @__PURE__ */ React.createElement("textarea", { name: k, value: f[k], onChange: (e) => upd({ [k]: e.target.value }) }) : /* @__PURE__ */ React.createElement("input", { name: k, type: t || "text", min: "0", value: f[k], onChange: (e) => upd({ [k]: e.target.value }) }))), /* @__PURE__ */ React.createElement("p", { role: "status" }, msg), /* @__PURE__ */ React.createElement("div", { className: "row" }, /* @__PURE__ */ React.createElement("button", { className: "btn save", disabled: busy, onClick: save }, id ? "Simpan perubahan" : "Simpan data"), /* @__PURE__ */ React.createElement("button", { className: "btn ghost", onClick: () => {
+      setF(blank);
+      setId(null);
+    } }, "Batal")), /* @__PURE__ */ React.createElement("ul", null, en.length ? [...en].reverse().map((x) => /* @__PURE__ */ React.createElement("li", { key: x.id }, /* @__PURE__ */ React.createElement("b", null, x.title), /* @__PURE__ */ React.createElement("p", null, KINDS[x.kind], " · ", x.entry_date, " · ", x.platform || "-", " · ", nf(x.views), " tayangan · Rp", nf(x.spend)), /* @__PURE__ */ React.createElement("div", { className: "row" }, /* @__PURE__ */ React.createElement("button", { className: "btn ghost edit", onClick: () => {
+      setF({ ...blank, ...x, ...Object.fromEntries(NUM.map((k) => [k, String(x[k])])) });
+      setId(x.id);
+    } }, "Edit"), /* @__PURE__ */ React.createElement("button", { className: "btn ghost del", onClick: () => remove(x) }, del === x.id ? "Ketuk lagi untuk hapus" : "Hapus")))) : /* @__PURE__ */ React.createElement("li", { className: "empty" }, "Belum ada data."))), tab === "Laporan" && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", null, "Periode", /* @__PURE__ */ React.createElement("select", { name: "per", value: per, onChange: (e) => setPer(e.target.value) }, /* @__PURE__ */ React.createElement("option", null, "harian"), /* @__PURE__ */ React.createElement("option", null, "mingguan"), /* @__PURE__ */ React.createElement("option", null, "bulanan"))), /* @__PURE__ */ React.createElement("label", null, "Tanggal acuan", /* @__PURE__ */ React.createElement("input", { type: "date", name: "rd", value: rd, onChange: (e) => setRd(e.target.value) })), /* @__PURE__ */ React.createElement("h3", null, "Laporan ", per, ": ", ra, " s/d ", rb), /* @__PURE__ */ React.createElement("div", { className: "stats s3" }, [["Kunjungan", repOk ? nf(rv) : "-"], ["Konten terjadwal", calP.length], ["Selesai", calP.filter((c) => c.status === "selesai").length], ["Tayangan", nf(sum(rep, "views"))], ["Klik", nf(sum(rep, "clicks"))], ["Hasil", nf(sum(rep, "result"))]].map(([a, b]) => card(a, b))), /* @__PURE__ */ React.createElement("p", null, "Biaya tercatat: Rp", nf(sum(rep, "spend")), ". ", rep.length, " catatan statistik.", !repOk && " Kunjungan hanya muncul jika periode berada di dalam filter tanggal di atas."), /* @__PURE__ */ React.createElement("div", { className: "row" }, /* @__PURE__ */ React.createElement("button", { className: "btn csv", onClick: csv }, "Export CSV"))))));
+  }
+  function Entry2() {
+    const [o, set] = useState(false);
+    return /* @__PURE__ */ React.createElement("div", { className: "entry" }, /* @__PURE__ */ React.createElement("button", { className: "btn ghost anabtn", onClick: () => set(true) }, "Analytics"), o && /* @__PURE__ */ React.createElement(Analytics, { close: () => set(false) }));
+  }
+  const el = document.createElement("div");
+  document.body.appendChild(el);
+  ReactDOM.createRoot(el).render(/* @__PURE__ */ React.createElement(Entry2, null));
+  if (sb) {
+    (async () => {
+      try {
+        const today = ymd(/* @__PURE__ */ new Date());
+        if (localStorage.getItem("mardin-pv") === today) return;
+        const { data } = await sb.auth.getSession();
+        if (data.session) return;
+        let v = localStorage.getItem("mardin-vid");
+        if (!v) {
+          v = crypto.randomUUID();
+          localStorage.setItem("mardin-vid", v);
+        }
+        const r = await sb.from("page_views").upsert({ visitor: v }, { onConflict: "day,visitor", ignoreDuplicates: true });
+        if (!r.error) localStorage.setItem("mardin-pv", today);
+      } catch (e) {
+      }
+    })();
+  }
+})();
+</script>
+
 </body></html>
