@@ -50,6 +50,7 @@ a.btn{text-decoration:none;display:inline-block}
 .ad{position:relative;aspect-ratio:4/5;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;background:linear-gradient(160deg,hsl(var(--h) 80% 48%),#0b1940 75%)}.ad span{font-size:80px}.ad h3{font-size:30px}.ad em{font-style:normal;font-weight:600;background:#fff;color:#07112b;padding:8px 18px;border-radius:99px}.lead{margin-bottom:20px}.center{margin:16px auto;text-align:center}
 .ad{padding:20px;overflow:hidden}.ad img{max-width:100%;max-height:45%;object-fit:contain}.ad p{margin:0}.tabs{margin-top:16px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}.stats div{background:#07112b;border-radius:10px;padding:12px;text-align:center;font-size:13px}.stats strong{display:block;font-size:28px;color:var(--ice)}footer .btn{margin-bottom:16px;display:block}
 .db{font-size:12px;color:var(--ice);margin-bottom:12px;overflow-wrap:anywhere}.dash .panel::after{content:""}
+.entry{text-align:center;padding:0 16px 32px}.work{text-align:left}.work textarea.out{font-size:13px}.remind{background:#2f7bff33;border-radius:8px;padding:10px}
 </style></head><body><div id="root"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
@@ -158,9 +159,9 @@ function Admin({ list, save, close }) {
   const video = (e) => {
     const x = e.target.files[0];
     if (!x) return;
-    if (!/\.mp4$/i.test(x.name) || x.type && x.type !== "video/mp4" || x.size > 100 * MB) {
+    if (!/\.mp4$/i.test(x.name) || x.type && x.type !== "video/mp4" || x.size > 50 * MB) {
       e.target.value = "";
-      return setMsg("Video harus MP4, maksimal 100 MB.");
+      return setMsg("Video harus MP4, maksimal 50 MB.");
     }
     const src = URL.createObjectURL(x), m = document.createElement("video");
     m.onloadedmetadata = () => up({ duration: Math.round(m.duration) + " detik" });
@@ -189,16 +190,17 @@ function Admin({ list, save, close }) {
     };
     img.src = src;
   };
-  const submit = () => {
+  const submit = async () => {
     const url = f.url.trim();
     if (!f.title.trim() || !f.desc.trim()) return setMsg("Isi nama proyek dan deskripsi.");
     if (url && !okUrl(url)) return setMsg("URL harus https atau nama file, berakhiran .mp4");
     const item = { ...f, url, video: url || (f.video.startsWith("blob:") ? f.video : ""), id: f.id || "u" + Date.now() };
-    const ok = save(f.id ? list.map((p) => p.id === f.id ? item : p) : [item, ...list]);
-    setF(blank);
-    setMsg(ok ? "Proyek disimpan." : "Penyimpanan penuh atau diblokir. Hanya tersimpan sementara.");
+    setMsg("Menyimpan, tunggu...");
+    const ok = await save(f.id ? list.map((p) => p.id === f.id ? item : p) : [item, ...list]);
+    if (ok) setF(blank);
+    setMsg(result(ok, item.video.startsWith("blob:")));
   };
-  return /* @__PURE__ */ React.createElement("div", { className: "modal admin", role: "dialog", "aria-modal": "true" }, /* @__PURE__ */ React.createElement("div", { className: "panel" }, /* @__PURE__ */ React.createElement("h2", null, "Kelola Proyek"), /* @__PURE__ */ React.createElement("p", null, "Tanpa login admin cloud, perubahan hanya sementara di perangkat ini. Setelah login, file diunggah ke Supabase."), /* @__PURE__ */ React.createElement("div", { key: f.id || list.length }, field("title", "Nama proyek"), field("desc", "Deskripsi konsep", true), field("goal", "Tujuan promosi"), field("ad", "Deskripsi materi iklan", true), pick("cat", "Kategori", Object.keys(CATS)), pick("platform", "Platform", PLATS), field("duration", "Durasi"), /* @__PURE__ */ React.createElement("label", null, "Upload MP4 (maks. 100 MB)", /* @__PURE__ */ React.createElement("input", { type: "file", name: "video", accept: "video/mp4", onChange: video })), field("url", "Atau URL video MP4"), /* @__PURE__ */ React.createElement("label", null, "Upload thumbnail (maks. 5 MB)", /* @__PURE__ */ React.createElement("input", { type: "file", name: "thumb", accept: "image/jpeg,image/png,image/webp", onChange: thumb })), /* @__PURE__ */ React.createElement("label", { className: "check" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: f.demo, onChange: (e) => up({ demo: e.target.checked }) }), " Beri label DEMO")), /* @__PURE__ */ React.createElement("p", { role: "status" }, msg), /* @__PURE__ */ React.createElement("div", { className: "row" }, /* @__PURE__ */ React.createElement("button", { className: "btn save", onClick: submit }, f.id ? "Simpan perubahan" : "Simpan proyek"), /* @__PURE__ */ React.createElement("button", { className: "btn ghost", onClick: () => {
+  return /* @__PURE__ */ React.createElement("div", { className: "modal admin", role: "dialog", "aria-modal": "true" }, /* @__PURE__ */ React.createElement("div", { className: "panel" }, /* @__PURE__ */ React.createElement("h2", null, "Kelola Proyek"), /* @__PURE__ */ React.createElement("p", null, "Tanpa login admin cloud, perubahan hanya sementara di perangkat ini. Setelah login, file diunggah ke Supabase."), /* @__PURE__ */ React.createElement("div", { key: f.id || list.length }, field("title", "Nama proyek"), field("desc", "Deskripsi konsep", true), field("goal", "Tujuan promosi"), field("ad", "Deskripsi materi iklan", true), pick("cat", "Kategori", Object.keys(CATS)), pick("platform", "Platform", PLATS), field("duration", "Durasi"), /* @__PURE__ */ React.createElement("label", null, "Upload MP4 (maks. 50 MB)", /* @__PURE__ */ React.createElement("input", { type: "file", name: "video", accept: "video/mp4", onChange: video })), field("url", "Atau URL video MP4"), /* @__PURE__ */ React.createElement("label", null, "Upload thumbnail (maks. 5 MB)", /* @__PURE__ */ React.createElement("input", { type: "file", name: "thumb", accept: "image/jpeg,image/png,image/webp", onChange: thumb })), /* @__PURE__ */ React.createElement("label", { className: "check" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: f.demo, onChange: (e) => up({ demo: e.target.checked }) }), " Beri label DEMO")), /* @__PURE__ */ React.createElement("p", { role: "status" }, msg), /* @__PURE__ */ React.createElement("div", { className: "row" }, /* @__PURE__ */ React.createElement("button", { className: "btn save", onClick: submit }, f.id ? "Simpan perubahan" : "Simpan proyek"), /* @__PURE__ */ React.createElement("button", { className: "btn ghost", onClick: () => {
     setF(blank);
     setMsg("");
   } }, "Kosongkan"), /* @__PURE__ */ React.createElement("button", { className: "btn ghost close", onClick: close }, "Tutup")), /* @__PURE__ */ React.createElement("ul", null, list.map((p) => /* @__PURE__ */ React.createElement("li", { key: p.id }, p.title, /* @__PURE__ */ React.createElement("div", { className: "row" }, /* @__PURE__ */ React.createElement("button", { className: "btn ghost edit", onClick: () => {
@@ -206,7 +208,7 @@ function Admin({ list, save, close }) {
     setMsg("Mengedit " + p.title);
   } }, "Edit"), /* @__PURE__ */ React.createElement("button", { className: "btn ghost del", onClick: () => {
     if (del !== p.id) return setDel(p.id);
-    save(list.filter((x) => x.id !== p.id));
+    Promise.resolve(save(list.filter((x) => x.id !== p.id))).then((ok) => setMsg(ok ? "Dihapus." : result(ok)));
     if (f.id === p.id) setF(blank);
   } }, del === p.id ? "Ketuk lagi untuk hapus" : "Hapus"))))), /* @__PURE__ */ React.createElement("div", { className: "row" }, /* @__PURE__ */ React.createElement("button", { className: "btn ghost export", onClick: () => setCode(JSON.stringify(list.map((p) => ({ ...p, video: p.url || "" })))) }, "Buat data publikasi"), /* @__PURE__ */ React.createElement("button", { className: "btn ghost", onClick: () => {
     if (!cloudOn()) save(base);
@@ -214,19 +216,16 @@ function Admin({ list, save, close }) {
       if (!cloudOn()) localStorage.removeItem(KEY);
     } catch (e) {
     }
-    setMsg("Kembali ke data di index.html.");
+    setMsg(cloudOn() ? "Reset dinonaktifkan saat memakai cloud." : "Kembali ke data di index.html.");
   } }, "Reset ke contoh")), code && /* @__PURE__ */ React.createElement("label", null, "Salin semua, lalu tempel mengganti PUBLISHED = null di index.html", /* @__PURE__ */ React.createElement("textarea", { readOnly: true, value: code, onFocus: (e) => e.target.select() }))));
 }
 function Portfolio() {
   useData();
   const list = load(), [cat, setCat] = useState("All Projects"), [plat, setPlat] = useState("All Platforms"), [open, setOpen] = useState(null), [admin, setAdmin] = useState(false);
   const save = (next) => {
+    if (cloudOn()) return cloudSave("projects", next);
     mem.projects = next;
     dispatchEvent(new Event("mardin"));
-    if (cloudOn()) {
-      if (C.admin) push("projects", next); else say("pratinjau saja, login admin untuk menyimpan");
-      return true;
-    }
     try {
       localStorage.setItem(KEY, JSON.stringify(next.map((p) => ({ ...p, video: p.url || p.video.startsWith("blob:") ? p.url || "" : p.video }))));
       return true;
@@ -268,9 +267,7 @@ const store = {
   set(k, v) {
     mem[k] = v;
     if (cloudOn()) {
-      if (C.admin) push(k, v); else say("pratinjau saja, login admin untuk menyimpan");
-      dispatchEvent(new Event("mardin"));
-      return true;
+      return cloudSave(k, v);
     }
     let ok = true;
     try {
@@ -308,7 +305,7 @@ function Extra() {
 }
 const SPEC = {
   ads: { label: "desain", fields: [["title", "Judul"], ["desc", "Deskripsi", "area"], ["cat", "Kategori", ["Facebook Ads", "Shopee", "TikTok", "YouTube"]], ["image", "Upload gambar (maks. 5 MB)", "image"], ["demo", "Beri label DEMO", "check"]], blank: { title: "", desc: "", cat: "Facebook Ads", image: "", demo: true } },
-  videos: { label: "video", fields: [["title", "Judul video"], ["file", "Pilih MP4 (maks. 100 MB)", "video"], ["url", "Atau nama file / URL MP4"], ["promo", "Tampilkan sebagai video promosi", "check"], ["demo", "Beri label DEMO", "check"]], blank: { title: "", url: "", promo: false, demo: true } },
+  videos: { label: "video", fields: [["title", "Judul video"], ["file", "Pilih MP4 (maks. 50 MB)", "video"], ["url", "Atau nama file / URL MP4"], ["promo", "Tampilkan sebagai video promosi", "check"], ["demo", "Beri label DEMO", "check"]], blank: { title: "", url: "", promo: false, demo: true } },
   services: { label: "layanan", fields: [["name", "Nama layanan"], ["desc", "Deskripsi", "area"], ["icon", "Ikon (emoji)"], ["on", "Aktif", "check"]], blank: { name: "", desc: "", icon: "⭐", h: 218, on: true } }
 };
 function Manager({ kind }) {
@@ -328,7 +325,7 @@ function Manager({ kind }) {
       setMsg(m);
     };
     if (type === "video") {
-      if (!/\.mp4$/i.test(x.name) || x.size > 100 * MB) return no("Video harus MP4, maksimal 100 MB.");
+      if (!/\.mp4$/i.test(x.name) || x.size > 50 * MB) return no("Video harus MP4, maksimal 50 MB.");
       up({ url: URL.createObjectURL(x) });
       return setMsg("Cek preview, lalu simpan. Video dari HP hanya sementara.");
     }
@@ -347,15 +344,16 @@ function Manager({ kind }) {
     };
     img.src = URL.createObjectURL(x);
   };
-  const save = () => {
+  const save = async () => {
     if (!(f.title || f.name || "").trim()) return setMsg("Judul atau nama wajib diisi.");
     if (kind === "videos" && !(f.url.startsWith("blob:") || okUrl(f.url))) return setMsg("Pilih MP4, atau isi nama file/URL https berakhiran .mp4");
     const item = { ...f, id: f.id || kind + Date.now() };
     let next = f.id ? list.map((x) => x.id === f.id ? item : x) : [...list, item];
     if (item.promo) next = next.map((x) => ({ ...x, promo: x.id === item.id }));
-    const ok = store.set(kind, next);
-    clear();
-    setMsg(ok ? "Disimpan." : "Penyimpanan penuh atau diblokir. Hanya tersimpan sementara.");
+    setMsg("Menyimpan, tunggu...");
+    const ok = await store.set(kind, next);
+    if (ok) clear();
+    setMsg(result(ok, (item.url || "").startsWith("blob:")));
   };
   return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { key: n }, fields.map(([k, l, t]) => t === "check" ? /* @__PURE__ */ React.createElement("label", { key: k }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", name: k, checked: !!f[k], onChange: (e) => up({ [k]: e.target.checked }) }), " ", l) : /* @__PURE__ */ React.createElement("label", { key: k }, l, Array.isArray(t) ? /* @__PURE__ */ React.createElement("select", { name: k, value: f[k], onChange: (e) => up({ [k]: e.target.value }) }, t.map((o) => /* @__PURE__ */ React.createElement("option", { key: o }, o))) : t === "area" ? /* @__PURE__ */ React.createElement("textarea", { name: k, value: f[k], onChange: (e) => up({ [k]: e.target.value }) }) : t ? /* @__PURE__ */ React.createElement("input", { type: "file", name: k, accept: t === "video" ? "video/mp4" : "image/jpeg,image/png,image/webp", onChange: (e) => file(e, t) }) : /* @__PURE__ */ React.createElement("input", { name: k, value: f[k], onChange: (e) => up({ [k]: e.target.value }) })))), kind === "videos" && f.url && /* @__PURE__ */ React.createElement(Player, { key: f.url, src: f.url }), /* @__PURE__ */ React.createElement("p", { role: "status" }, msg), /* @__PURE__ */ React.createElement("div", { className: "row" }, /* @__PURE__ */ React.createElement("button", { className: "btn save", onClick: save }, f.id ? "Simpan perubahan" : "Tambah " + label), /* @__PURE__ */ React.createElement("button", { className: "btn ghost", onClick: clear }, "Batal")), /* @__PURE__ */ React.createElement("ul", null, list.map((x) => /* @__PURE__ */ React.createElement("li", { key: x.id }, x.title || x.name, x.on === false ? " (nonaktif)" : "", x.promo ? " (video promosi)" : "", /* @__PURE__ */ React.createElement("div", { className: "row" }, /* @__PURE__ */ React.createElement("button", { className: "btn ghost edit", onClick: () => {
     setF({ ...blank, ...x });
@@ -385,9 +383,9 @@ function DashButton() {
 }
 // ===== SUPABASE: tempel Publishable Key (sb_publishable_...). JANGAN pakai secret/service_role =====
 const SUPABASE_URL = "https://ecritjlhjqneedlqvriw.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_IaOORK-xdUfDxQeeRvV8Lw_thsnSjrE";
+const SUPABASE_PUBLISHABLE_KEY = "SUPABASE_PUBLISHABLE_KEY";
 const sb = SUPABASE_PUBLISHABLE_KEY.startsWith("sb_publishable_") && window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
-const C = { status: sb ? "menghubungkan..." : "belum dikonfigurasi (mode lokal)", rows: {}, admin: false, email: "", pending: 0, queue: Promise.resolve() };
+const C = { status: sb ? "menghubungkan..." : SUPABASE_PUBLISHABLE_KEY.startsWith("sb_publishable_") ? "library Supabase gagal dimuat, cek internet lalu muat ulang" : "belum dikonfigurasi (mode lokal)", rows: {}, admin: false, email: "", pending: 0, queue: Promise.resolve() };
 const ping = () => dispatchEvent(new Event("mardin"));
 const say = (t) => { C.status = t; ping(); };
 const cloudOn = () => Object.keys(C.rows).length > 0;
@@ -422,6 +420,21 @@ async function upload(list) {
   return out;
 }
 upload.done = {};
+function cloudSave(k, v) {
+  if (!C.admin) { C.error = "Login admin dulu."; say("tidak disimpan, login admin dulu"); return false; }
+  const old = mem[k];
+  mem[k] = v;
+  ping();
+  return push(k, v).then(async (ok) => {
+    if (!ok) { mem[k] = old; const status = C.status; await pull(); say(status); }
+    return ok;
+  });
+}
+const result = (ok, temp) => cloudOn()
+  ? ok ? "Berhasil disimpan ke cloud." : "GAGAL, tidak disimpan. " + (C.error || "")
+  : !ok ? "Penyimpanan penuh atau diblokir. Belum tersimpan permanen."
+  : temp ? "Hanya sementara: video dari HP hilang saat dimuat ulang. Login admin dan migrasi agar permanen."
+  : "Disimpan di perangkat ini saja.";
 function push(key, list) {
   C.pending++;
   say("menyimpan ke cloud...");
@@ -439,12 +452,15 @@ function push(key, list) {
     C.pending--;
     if (fail) { C.error = fail; say("GAGAL menyimpan: " + fail); }
     else if (!C.pending) say("tersimpan di cloud");
+    return !fail;
   });
   return C.queue;
 }
 async function who(session) {
   C.email = session ? session.user.email : "";
-  C.admin = session ? (await sb.rpc("is_admin")).data === true : false;
+  const r = session ? await sb.rpc("is_admin") : {};
+  C.admin = r.data === true;
+  if (r.error) say("gagal memeriksa admin: " + r.error.message);
   ping();
 }
 async function migrate() {
@@ -522,7 +538,193 @@ function App() {
     if (key === "email") location.href = "mailto:" + v;
     else window.open(key === "whatsapp" ? "https://wa.me/" + v.replace(/\D/g, "") : v, "_blank", "noopener");
   };
-  return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("header", null, /* @__PURE__ */ React.createElement("b", null, "MARDIN DIGITAL MARKETING"), /* @__PURE__ */ React.createElement("nav", null, [["home", "Home"], ["about", "About"], ["services", "Services"], ["portfolio", "Portfolio"], ["video", "Video"], ["why", "Why Us"], ["contact", "Contact"]].map(([id, l]) => /* @__PURE__ */ React.createElement("button", { key: id, onClick: () => go(id) }, l)))), /* @__PURE__ */ React.createElement("section", { id: "home", className: "hero" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", null, "MARDIN DIGITAL MARKETING"), /* @__PURE__ */ React.createElement("h1", null, "Make Your Product Impossible to Ignore."), /* @__PURE__ */ React.createElement("p", null, "Kami membantu UMKM dan online shop membuat konten video promosi yang kreatif, menarik, dan siap digunakan di berbagai platform media sosial."), /* @__PURE__ */ React.createElement("div", { className: "row" }, /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: () => go("portfolio") }, "Explore Our Work"), /* @__PURE__ */ React.createElement("button", { className: "btn ghost", onClick: () => go("services") }, "Our Services"), /* @__PURE__ */ React.createElement("button", { className: "btn ghost", onClick: () => go("contact") }, "Hubungi Kami"))), /* @__PURE__ */ React.createElement(Stage, { p: { h: 218, icon: "🛍️", scenes: ["Produk Anda", "Cerita yang menarik", "Siap diunggah"] } })), /* @__PURE__ */ React.createElement("section", { id: "about" }, CONFIG.logo ? /* @__PURE__ */ React.createElement("img", { className: "logo", src: CONFIG.logo, alt: "Logo MARDIN" }) : /* @__PURE__ */ React.createElement("div", { className: "logo" }, "MD"), /* @__PURE__ */ React.createElement("h2", null, "About Us"), /* @__PURE__ */ React.createElement("p", null, "MARDIN DIGITAL MARKETING adalah creative digital marketing studio yang berfokus pada pembuatan video promosi produk dan konten media sosial untuk UMKM dan online shop.")), /* @__PURE__ */ React.createElement("section", { id: "services" }, /* @__PURE__ */ React.createElement("h2", null, "Our Services"), /* @__PURE__ */ React.createElement("div", { className: "grid" }, store.get("services").filter((x) => x.on).map((x) => [x.name, x.desc, x.icon, x.h || 218]).map(([n, d, ic, hue]) => /* @__PURE__ */ React.createElement("article", { className: "card", key: n }, /* @__PURE__ */ React.createElement("div", { className: "art", style: { "--h": hue } }, /* @__PURE__ */ React.createElement("span", null, ic)), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", null, n), /* @__PURE__ */ React.createElement("p", null, d)))))), React.createElement(Portfolio, null), React.createElement(Extra, null), /* @__PURE__ */ React.createElement("section", { id: "why" }, /* @__PURE__ */ React.createElement("h2", null, "Why Choose Us"), /* @__PURE__ */ React.createElement("ul", null, WHY.map(([a, b]) => /* @__PURE__ */ React.createElement("li", { key: a }, /* @__PURE__ */ React.createElement("b", null, a), /* @__PURE__ */ React.createElement("p", null, b))))), /* @__PURE__ */ React.createElement("section", { id: "contact" }, /* @__PURE__ */ React.createElement("h2", null, "Contact Us"), /* @__PURE__ */ React.createElement("p", null, "Ceritakan produk Anda dan video yang Anda butuhkan."), /* @__PURE__ */ React.createElement("div", { className: "row" }, [["WhatsApp", "whatsapp"], ["Email", "email"], ["Instagram", "instagram"], ["TikTok", "tiktok"], ["Facebook", "facebook"]].map(([n, k], i) => /* @__PURE__ */ React.createElement(CONFIG[k] && (k === "whatsapp" || k === "email") ? "a" : "button", { key: k, className: "btn contact" + (i ? " ghost" : ""), href: !CONFIG[k] ? void 0 : k === "whatsapp" ? "https://wa.me/" + CONFIG[k] : k === "email" ? "https://mail.google.com/mail/?view=cm&fs=1&to=" + CONFIG[k] : void 0, target: k === "whatsapp" || k === "email" ? "_blank" : void 0, rel: "noopener", onClick: CONFIG[k] && (k === "whatsapp" || k === "email") ? void 0 : () => contact(n, k) }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": true }, { whatsapp: "💬 ", email: "✉️ ", instagram: "📷 ", tiktok: "🎵 ", facebook: "👥 " }[k]), n, !CONFIG[k] && /* @__PURE__ */ React.createElement("small", { className: "soon" }, "Segera Hadir")))), ["instagram", "tiktok", "facebook"].some((k) => !CONFIG[k]) && /* @__PURE__ */ React.createElement("p", { className: "note" }, "Akun media sosial kami sedang dipersiapkan. Untuk saat ini, hubungi kami lewat WhatsApp atau Email.")), /* @__PURE__ */ React.createElement("footer", null, React.createElement(DbStatus, null), React.createElement(DashButton, null), /* @__PURE__ */ React.createElement("p", null, "MARDIN DIGITAL MARKETING. Creative Videos That Help Businesses Grow.")), msg && /* @__PURE__ */ React.createElement("div", { className: "toast", role: "status" }, msg));
+  return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("header", null, /* @__PURE__ */ React.createElement("b", null, "MARDIN DIGITAL MARKETING"), /* @__PURE__ */ React.createElement("nav", null, [["home", "Home"], ["about", "About"], ["services", "Services"], ["portfolio", "Portfolio"], ["video", "Video"], ["why", "Why Us"], ["contact", "Contact"]].map(([id, l]) => /* @__PURE__ */ React.createElement("button", { key: id, onClick: () => go(id) }, l)))), /* @__PURE__ */ React.createElement("section", { id: "home", className: "hero" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", null, "MARDIN DIGITAL MARKETING"), /* @__PURE__ */ React.createElement("h1", null, "Make Your Product Impossible to Ignore."), /* @__PURE__ */ React.createElement("p", null, "Kami membantu UMKM dan online shop membuat konten video promosi yang kreatif, menarik, dan siap digunakan di berbagai platform media sosial."), /* @__PURE__ */ React.createElement("div", { className: "row" }, /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: () => go("portfolio") }, "Explore Our Work"), /* @__PURE__ */ React.createElement("button", { className: "btn ghost", onClick: () => go("services") }, "Our Services"), /* @__PURE__ */ React.createElement("button", { className: "btn ghost", onClick: () => go("contact") }, "Hubungi Kami"))), /* @__PURE__ */ React.createElement(Stage, { p: { h: 218, icon: "🛍️", scenes: ["Produk Anda", "Cerita yang menarik", "Siap diunggah"] } })), /* @__PURE__ */ React.createElement("section", { id: "about" }, CONFIG.logo ? /* @__PURE__ */ React.createElement("img", { className: "logo", src: CONFIG.logo, alt: "Logo MARDIN" }) : /* @__PURE__ */ React.createElement("div", { className: "logo" }, "MD"), /* @__PURE__ */ React.createElement("h2", null, "About Us"), /* @__PURE__ */ React.createElement("p", null, "MARDIN DIGITAL MARKETING adalah creative digital marketing studio yang berfokus pada pembuatan video promosi produk dan konten media sosial untuk UMKM dan online shop.")), /* @__PURE__ */ React.createElement("section", { id: "services" }, /* @__PURE__ */ React.createElement("h2", null, "Our Services"), /* @__PURE__ */ React.createElement("div", { className: "grid" }, store.get("services").filter((x) => x.on).map((x) => [x.name, x.desc, x.icon, x.h || 218]).map(([n, d, ic, hue]) => /* @__PURE__ */ React.createElement("article", { className: "card", key: n + d }, /* @__PURE__ */ React.createElement("div", { className: "art", style: { "--h": hue } }, /* @__PURE__ */ React.createElement("span", null, ic)), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", null, n), /* @__PURE__ */ React.createElement("p", null, d)))))), React.createElement(Portfolio, null), React.createElement(Extra, null), /* @__PURE__ */ React.createElement("section", { id: "why" }, /* @__PURE__ */ React.createElement("h2", null, "Why Choose Us"), /* @__PURE__ */ React.createElement("ul", null, WHY.map(([a, b]) => /* @__PURE__ */ React.createElement("li", { key: a }, /* @__PURE__ */ React.createElement("b", null, a), /* @__PURE__ */ React.createElement("p", null, b))))), /* @__PURE__ */ React.createElement("section", { id: "contact" }, /* @__PURE__ */ React.createElement("h2", null, "Contact Us"), /* @__PURE__ */ React.createElement("p", null, "Ceritakan produk Anda dan video yang Anda butuhkan."), /* @__PURE__ */ React.createElement("div", { className: "row" }, [["WhatsApp", "whatsapp"], ["Email", "email"], ["Instagram", "instagram"], ["TikTok", "tiktok"], ["Facebook", "facebook"]].map(([n, k], i) => /* @__PURE__ */ React.createElement(CONFIG[k] && (k === "whatsapp" || k === "email") ? "a" : "button", { key: k, className: "btn contact" + (i ? " ghost" : ""), href: !CONFIG[k] ? void 0 : k === "whatsapp" ? "https://wa.me/" + CONFIG[k] : k === "email" ? "https://mail.google.com/mail/?view=cm&fs=1&to=" + CONFIG[k] : void 0, target: k === "whatsapp" || k === "email" ? "_blank" : void 0, rel: "noopener", onClick: CONFIG[k] && (k === "whatsapp" || k === "email") ? void 0 : () => contact(n, k) }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": true }, { whatsapp: "💬 ", email: "✉️ ", instagram: "📷 ", tiktok: "🎵 ", facebook: "👥 " }[k]), n, !CONFIG[k] && /* @__PURE__ */ React.createElement("small", { className: "soon" }, "Segera Hadir")))), ["instagram", "tiktok", "facebook"].some((k) => !CONFIG[k]) && /* @__PURE__ */ React.createElement("p", { className: "note" }, "Akun media sosial kami sedang dipersiapkan. Untuk saat ini, hubungi kami lewat WhatsApp atau Email.")), /* @__PURE__ */ React.createElement("footer", null, React.createElement(DbStatus, null), React.createElement(DashButton, null), /* @__PURE__ */ React.createElement("p", null, "MARDIN DIGITAL MARKETING. Creative Videos That Help Businesses Grow.")), msg && /* @__PURE__ */ React.createElement("div", { className: "toast", role: "status" }, msg));
 }
 ReactDOM.createRoot(document.getElementById("root")).render(/* @__PURE__ */ React.createElement(App, null));
-</script></body></html>
+</script>
+<script>
+// ===== PHASE 5: Workspace Marketing =====
+(() => {
+  const FIELDS = {
+    clients: [["name", "Nama klien"], ["contact", "Kontak"], ["notes", "Catatan", "area"]],
+    campaigns: [["name", "Nama kampanye"], ["client", "Klien", "client"], ["goal", "Tujuan"], ["budget", "Anggaran (Rp)", "number"], ["status", "Status", ["draft", "proses", "selesai"]], ["notes", "Catatan", "area"], ["report", "Laporan", "area"]],
+    calendar: [["name", "Judul konten / pekerjaan"], ["client", "Klien", "client"], ["date", "Jadwal publikasi", "datetime-local"], ["platform", "Platform", ["Instagram", "Facebook", "TikTok", "YouTube Shorts", "Shopee"]], ["status", "Status", ["draft", "proses", "selesai"]], ["notes", "Catatan", "area"]]
+  };
+  const tag = (s) => "#" + s.replace(/[^\p{L}\p{N}]/gu, "");
+  function make(type, { p, b, a, lang }) {
+    const en = lang === "English", tags = [p, en ? "SmallBusiness" : "UMKM", en ? "ShopLocal" : "ProdukLokal", en ? "OnlineShop" : "JualanOnline"].map(tag).join(" ");
+    const cta = en ? "Message us to order." : "Chat kami untuk pesan.";
+    if (type === "Konten") return en ? `IDEAS
+1. A day using ${p}
+2. Answer 3 questions from ${a}
+3. Behind the scenes of packing
+
+CAPTION
+For ${a}: ${p}, ${b}.
+
+CTA
+${cta}
+
+HASHTAGS
+${tags}` : `IDE KONTEN
+1. Sehari memakai ${p}
+2. Jawab 3 pertanyaan dari ${a}
+3. Di balik layar pengemasan
+
+CAPTION
+Untuk ${a}: ${p}, ${b}.
+
+CTA
+${cta}
+
+HASHTAG
+${tags}`;
+    if (type === "Iklan") return ["Facebook Ads", "Instagram Ads", "Shopee"].map((c, i) => `${c.toUpperCase()}
+${en ? "Title" : "Judul"}: ${[en ? `${p} for ${a}` : `${p} untuk ${a}`, `${p}: ${b}`, `${p} | ${b}`][i]}
+${en ? "Description" : "Deskripsi"}: ${en ? `Meet ${p}, ${b}.` : `Kenalkan ${p}, ${b}.`} ${i === 2 ? en ? "Check variants and add to cart." : "Cek varian dan masukkan keranjang." : cta}`).join("\n\n");
+    return en ? `TITLE
+${p}: ${b} #Shorts
+
+DESCRIPTION
+${p} for ${a}. ${cta}
+
+3-SECOND HOOK
+"${a}, have you seen this?"
+
+SCRIPT
+0-3s: hook + product close-up
+3-10s: show ${b}
+10-15s: result and CTA
+
+${tags}` : `JUDUL
+${p}: ${b} #Shorts
+
+DESKRIPSI
+${p} untuk ${a}. ${cta}
+
+HOOK 3 DETIK
+"${a}, sudah lihat ini?"
+
+NASKAH
+0-3 dtk: hook + close-up produk
+3-10 dtk: tunjukkan ${b}
+10-15 dtk: hasil dan CTA
+
+${tags}`;
+  }
+  function Gen({ type }) {
+    useData();
+    const [f, setF] = useState({ p: "", b: "", a: "", lang: "Indonesia" }), [out, setOut] = useState(""), [msg, setMsg] = useState("");
+    const ok = () => f.p.trim() && f.b.trim() && f.a.trim() ? true : (setMsg("Isi produk, keunggulan, dan target."), false);
+    const ai = async () => {
+      if (!ok()) return;
+      setMsg("Menghubungi backend AI...");
+      try {
+        const { data, error } = await sb.functions.invoke("ai-generate", { body: { type, ...f } });
+        if (error || !data?.text) throw 0;
+        setOut(data.text);
+        setMsg("Hasil dari AI. Periksa sebelum dipakai.");
+      } catch (e) {
+        setMsg("AI belum terhubung atau gagal. Gunakan mode template.");
+      }
+    };
+    return /* @__PURE__ */ React.createElement("div", null, [["p", "Nama produk"], ["b", "Keunggulan nyata produk"], ["a", "Target pembeli"]].map(([k, l]) => /* @__PURE__ */ React.createElement("label", { key: k }, l, /* @__PURE__ */ React.createElement("input", { name: k, value: f[k], onChange: (e) => setF({ ...f, [k]: e.target.value }) }))), /* @__PURE__ */ React.createElement("label", null, "Bahasa", /* @__PURE__ */ React.createElement("select", { name: "lang", value: f.lang, onChange: (e) => setF({ ...f, lang: e.target.value }) }, /* @__PURE__ */ React.createElement("option", null, "Indonesia"), /* @__PURE__ */ React.createElement("option", null, "English"))), /* @__PURE__ */ React.createElement("div", { className: "row" }, /* @__PURE__ */ React.createElement("button", { className: "btn tpl", onClick: () => {
+      if (ok()) {
+        setOut(make(type, f));
+        setMsg("Dibuat dari template, bukan AI.");
+      }
+    } }, "Buat dari template"), C.admin && /* @__PURE__ */ React.createElement("button", { className: "btn ghost ai", onClick: ai }, "Buat dengan AI")), /* @__PURE__ */ React.createElement("p", { role: "status" }, msg), out && /* @__PURE__ */ React.createElement("label", null, "Hasil (bisa diedit dan disalin)", /* @__PURE__ */ React.createElement("textarea", { className: "out", rows: "14", value: out, onChange: (e) => setOut(e.target.value) })));
+  }
+  const ics = (x) => {
+    const utc = (v) => new Date(v).toISOString().replace(/[-:]|\.\d{3}/g, ""), d = utc(x.date), t = x.name.replace(/[\\;,]/g, "\\$&");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Mardin//ID", "BEGIN:VEVENT", "UID:" + x.id + "@mardin", "DTSTAMP:" + utc(Date.now()), "DTSTART:" + d, "DURATION:PT30M", "SUMMARY:" + t, "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + t, "TRIGGER:-PT1H", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n")], { type: "text/calendar" }));
+    a.download = "jadwal.ics";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  };
+  function Records({ kind, rows, reload }) {
+    const [f, setF] = useState({}), [id, setId] = useState(null), [msg, setMsg] = useState(""), [del, setDel] = useState(""), [busy, setBusy] = useState(false), [open, setOpen] = useState("");
+    const clients = rows.filter((r) => r.kind === "clients"), cname = (i) => clients.find((c) => c.id === i)?.data.name || "Tanpa klien";
+    let list = rows.filter((r) => r.kind === kind);
+    if (kind === "calendar") list = [...list].sort((a, b) => (a.data.date || "").localeCompare(b.data.date || ""));
+    const clear = () => {
+      setF({});
+      setId(null);
+    };
+    const run = async (q, done) => {
+      setBusy(true);
+      let r;
+      try { r = await q.select("id"); } catch (e) { r = { error: e }; }
+      setBusy(false);
+      if (r.error || !r.data.length) {
+        setMsg("Gagal: " + (r.error?.message || "data sudah berubah atau akses ditolak. Muat ulang."));
+        return;
+      }
+      setMsg(done);
+      clear();
+      reload();
+    };
+    const save = () => {
+      if (!f.name?.trim()) return setMsg("Nama atau judul wajib diisi.");
+      if (f.budget && !(Number(f.budget) >= 0)) return setMsg("Anggaran tidak boleh negatif.");
+      const data = { ...f };
+      delete data._v;
+      FIELDS[kind].forEach(([k, , t2]) => {
+        if (Array.isArray(t2) && !data[k]) data[k] = t2[0];
+      });
+      const old = rows.find((r) => r.id === id), t = sb.from("workspace");
+      if (id && !old) return setMsg("Data ini sudah dihapus di perangkat lain. Ketuk Batal.");
+      setMsg("Menyimpan...");
+      run(old ? t.update({ data, version: old.version + 1 }).eq("id", id).eq("version", f._v) : t.insert({ kind, data }), "Tersimpan di cloud.");
+    };
+    return /* @__PURE__ */ React.createElement("div", null, FIELDS[kind].map(([k, l, t]) => {
+      const p = { name: k, value: f[k] || "", onChange: (e) => setF({ ...f, [k]: e.target.value }) };
+      return /* @__PURE__ */ React.createElement("label", { key: k }, l, t === "area" ? /* @__PURE__ */ React.createElement("textarea", { ...p }) : t === "client" ? /* @__PURE__ */ React.createElement("select", { ...p }, /* @__PURE__ */ React.createElement("option", { value: "" }, "Tanpa klien"), clients.map((c) => /* @__PURE__ */ React.createElement("option", { key: c.id, value: c.id }, c.data.name))) : Array.isArray(t) ? /* @__PURE__ */ React.createElement("select", { ...p }, t.map((o) => /* @__PURE__ */ React.createElement("option", { key: o }, o))) : /* @__PURE__ */ React.createElement("input", { type: t || "text", min: "0", ...p }));
+    }), /* @__PURE__ */ React.createElement("p", { role: "status" }, msg), /* @__PURE__ */ React.createElement("div", { className: "row" }, /* @__PURE__ */ React.createElement("button", { className: "btn save", disabled: busy, onClick: save }, id ? "Simpan perubahan" : "Tambah"), /* @__PURE__ */ React.createElement("button", { className: "btn ghost", onClick: clear }, "Batal")), /* @__PURE__ */ React.createElement("ul", null, list.map((r) => {
+      const d = r.data, work = rows.filter((w) => w.data.client === r.id);
+      return /* @__PURE__ */ React.createElement("li", { key: r.id }, /* @__PURE__ */ React.createElement("b", null, d.name), /* @__PURE__ */ React.createElement("p", null, kind === "clients" ? d.contact : [cname(d.client), d.status, d.platform, d.date?.replace("T", " "), d.budget && "Rp" + Number(d.budget).toLocaleString("id-ID")].filter(Boolean).join(" · ")), [["Tujuan", d.goal], ["Catatan", d.notes], ["Laporan", d.report]].map(([l, v]) => v && React.createElement("p", { key: l }, l + ": " + v)), open === r.id && /* @__PURE__ */ React.createElement("ul", { className: "history" }, work.length ? work.map((w) => /* @__PURE__ */ React.createElement("li", { key: w.id }, w.kind === "campaigns" ? "Kampanye" : "Pekerjaan", ": ", w.data.name, " (", w.data.status, ")")) : /* @__PURE__ */ React.createElement("li", null, "Belum ada proyek.")), /* @__PURE__ */ React.createElement("div", { className: "row" }, kind === "clients" && /* @__PURE__ */ React.createElement("button", { className: "btn ghost hist", onClick: () => setOpen(open === r.id ? "" : r.id) }, "Riwayat"), kind === "calendar" && d.date && /* @__PURE__ */ React.createElement("button", { className: "btn ghost ics", onClick: () => ics({ ...d, id: r.id }) }, "Ke kalender HP"), /* @__PURE__ */ React.createElement("button", { className: "btn ghost edit", onClick: () => {
+        setF({ ...d, _v: r.version });
+        setId(r.id);
+      } }, "Edit"), /* @__PURE__ */ React.createElement("button", { className: "btn ghost del", onClick: () => {
+        if (del !== r.id) return setDel(r.id);
+        run(sb.from("workspace").delete().eq("id", r.id), "Dihapus.");
+      } }, del === r.id ? "Ketuk lagi untuk hapus" : "Hapus")));
+    })));
+  }
+  const TABS = { Konten: null, Iklan: null, Shorts: null, Kalender: "calendar", Kampanye: "campaigns", Klien: "clients" };
+  function Work({ close }) {
+    useData();
+    const [tab, setTab] = useState("Konten"), [rows, setRows] = useState([]), [err, setErr] = useState("");
+    const reload = async () => {
+      if (!C.admin) return setRows([]);
+      const { data, error } = await sb.from("workspace").select("id,kind,data,version");
+      setErr(error ? "Database gagal: " + error.message + ". Sudahkah phase5.sql dijalankan?" : "");
+      if (!error) setRows(data);
+    };
+    useEffect(() => {
+      reload();
+      document.addEventListener("visibilitychange", reload);
+      return () => document.removeEventListener("visibilitychange", reload);
+    }, [C.admin, tab]);
+    useEffect(() => {
+      document.body.style.overflow = "hidden";
+      return () => {
+        document.body.style.overflow = "";
+      };
+    }, []);
+    const soon = rows.filter((r) => r.kind === "calendar" && r.data.status !== "selesai" && r.data.date && new Date(r.data.date) < Date.now() + 1728e5);
+    const kind = TABS[tab];
+    return /* @__PURE__ */ React.createElement("div", { className: "modal work", role: "dialog", "aria-modal": "true" }, /* @__PURE__ */ React.createElement("div", { className: "panel" }, /* @__PURE__ */ React.createElement("h2", null, "Workspace Marketing"), /* @__PURE__ */ React.createElement("button", { className: "btn ghost close", onClick: close }, "Tutup Workspace"), /* @__PURE__ */ React.createElement("div", { className: "filters tabs" }, Object.keys(TABS).map((t) => /* @__PURE__ */ React.createElement("button", { key: t, className: "btn" + (t === tab ? "" : " ghost"), onClick: () => setTab(t) }, t))), soon.length > 0 && /* @__PURE__ */ React.createElement("p", { className: "remind" }, "Pengingat (lewat jadwal atau dalam 48 jam): ", soon.map((r) => r.data.name).join(", ")), err && /* @__PURE__ */ React.createElement("p", { role: "alert" }, err), kind && C.admin && React.createElement("button", { className: "btn ghost refresh", onClick: reload }, "Muat ulang data"), !kind ? /* @__PURE__ */ React.createElement(Gen, { key: tab, type: tab }) : C.admin ? /* @__PURE__ */ React.createElement(Records, { key: kind, kind, rows, reload }) : /* @__PURE__ */ React.createElement("p", { className: "locked" }, "Data klien bersifat pribadi. Login admin dulu di Dashboard Admin, tab Cloud.")));
+  }
+  function Entry() {
+    const [o, set] = useState(false);
+    return /* @__PURE__ */ React.createElement("div", { className: "entry" }, /* @__PURE__ */ React.createElement("button", { className: "btn workbtn", onClick: () => set(true) }, "Workspace Marketing"), o && /* @__PURE__ */ React.createElement(Work, { close: () => set(false) }));
+  }
+  const el = document.createElement("div");
+  document.body.appendChild(el);
+  ReactDOM.createRoot(el).render(/* @__PURE__ */ React.createElement(Entry, null));
+})();
+</script>
+</body></html>
