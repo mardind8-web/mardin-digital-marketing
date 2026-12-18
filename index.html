@@ -52,6 +52,7 @@ a.btn{text-decoration:none;display:inline-block}
 .db{font-size:12px;color:var(--ice);margin-bottom:12px;overflow-wrap:anywhere}.dash .panel::after{content:""}
 .entry{text-align:center;padding:0 16px 32px}.work{text-align:left}.work textarea.out{font-size:13px}.remind{background:#2f7bff33;border-radius:8px;padding:10px}
 .panel.wide{max-width:760px}.s3{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}.chart{width:100%;height:auto;background:#07112b;border-radius:10px}.hint,.empty,.loading{font-size:13px;color:var(--ice)}.filters label{margin:0 8px 8px 0;font-size:13px}.ana input[type=date]{width:auto}.entry+.entry{padding-top:0}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;margin-top:12px}.badge.ai{background:#2f7bff;color:#fff}.badge.demo{background:#fff;color:#07112b}
 </style></head><body><div id="root"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
@@ -886,6 +887,198 @@ ${tags}`;
       }
     })();
   }
+})();
+</script>
+<script>
+// ===== PHASE 7: AI Workspace =====
+(() => {
+  const KAT = ["Makanan & Minuman", "Kecantikan", "Fashion", "Rumah Tangga", "Bayi", "Elektronik", "Jasa", "Lainnya"], PLT = ["Facebook", "Instagram", "TikTok", "YouTube Shorts", "Shopee"], GAYA = ["Santai", "Profesional", "Humor", "Persuasif", "Edukatif"];
+  const MODES = {
+    konten: { n: "Konten", f: [["produk", "Nama produk"], ["kategori", "Kategori UMKM", KAT], ["platform", "Platform", PLT], ["gaya", "Gaya konten", GAYA], ["keunggulan", "Keunggulan nyata produk"], ["target", "Target pembeli"]], req: ["produk", "keunggulan", "target"] },
+    caption: { n: "Caption", f: [["produk", "Nama produk"], ["platform", "Platform", ["Facebook", "Instagram", "TikTok"]], ["gaya", "Gaya", GAYA], ["keunggulan", "Keunggulan nyata produk"], ["target", "Target pembeli"]], req: ["produk", "keunggulan", "target"] },
+    strategi: { n: "Strategi", f: [["bisnis", "Jenis bisnis"], ["target", "Target pelanggan"], ["tujuan", "Tujuan (mis. tambah pembeli)"], ["anggaran", "Anggaran per bulan (Rp)"]], req: ["bisnis", "target", "tujuan"] },
+    ide: { n: "Ide", f: [["produk", "Produk / bisnis"], ["platform", "Fokus", ["Harian umum", "Facebook Reels", "TikTok", "YouTube Shorts", "Video promosi produk"]], ["gaya", "Gaya", GAYA]], req: ["produk"] },
+    kampanye: { n: "Kampanye", f: [["produk", "Produk"], ["tujuan", "Tujuan promosi"], ["target", "Target audiens"], ["anggaran", "Anggaran (Rp)"], ["durasi", "Durasi (mis. 2 minggu)"], ["platform", "Platform", PLT]], req: ["produk", "tujuan", "target"] },
+    performa: { n: "Performa", f: [["days", "Data Analytics terakhir", ["7", "30", "90"]]], req: [] }
+  };
+  const DEF = (m) => Object.fromEntries(MODES[m].f.map(([k, , o]) => [k, o ? o[0] : ""]));
+  const ERR = { ai_not_configured: "AI belum dikonfigurasi di server (API Key belum dipasang). Gunakan Mode Demo.", forbidden: "Akses ditolak. Login sebagai admin dulu.", no_data: "Belum ada data Analytics pada rentang ini. Input data dulu di Analytics.", provider_error: "Penyedia AI gagal menjawab. Coba lagi nanti.", db_error: "Gagal membaca data Analytics." };
+  const tag = (s) => "#" + s.replace(/[^\p{L}\p{N}]/gu, "");
+  const nf = (n) => Number(n).toLocaleString("id-ID");
+  function demo(m, f, rows) {
+    const p = f.produk || f.bisnis, H = "[MODE DEMO: template otomatis, BUKAN hasil AI]\n\n", tg = [tag(p || "promo"), "#UMKM", "#JualanOnline", "#ProdukLokal"].join(" ");
+    if (m === "konten") return H + `JUDUL
+${p}: ${f.keunggulan}
+
+ISI (${f.platform}, gaya ${f.gaya}, kategori ${f.kategori})
+Untuk ${f.target}: kenalkan ${p}. ${f.keunggulan}.
+
+CTA
+Chat kami untuk pesan.
+
+${tg}`;
+    if (m === "caption") return H + `HOOK
+${f.target}, sudah kenal ${p}?
+
+CAPTION ${f.platform.toUpperCase()} (${f.gaya})
+${p}: ${f.keunggulan}. Cocok untuk ${f.target}.
+Chat kami untuk pesan.
+
+HASHTAG
+${tg}`;
+    if (m === "strategi") return H + `BISNIS
+${f.bisnis}
+
+TARGET
+${f.target}
+
+STRATEGI
+1. Tentukan satu tujuan utama: ${f.tujuan}
+2. Pilih 1-2 platform utama
+3. Unggah konten rutin dan balas pesan cepat
+
+RENCANA KONTEN
+Minggu 1 kenalkan produk, minggu 2 cara pakai, minggu 3 ulasan nyata, minggu 4 promo
+
+PROMOSI
+Coba promo kecil dan catat hasilnya di Analytics.`;
+    if (m === "ide") return H + ["Sehari memakai", "Tanya jawab pembeli", "Cara pakai", "Di balik layar", "Sebelum dan sesudah", "Kesalahan umum", "Unboxing", "Perbandingan varian", "Jawab komentar", "Tips penggunaan"].map((x, i) => `${i + 1}. ${x} ${f.produk} (${f.platform}, gaya ${f.gaya})`).join("\n");
+    if (m === "kampanye") return H + `KAMPANYE ${f.produk}
+Tujuan: ${f.tujuan}
+Audiens: ${f.target}
+Platform: ${f.platform}
+Durasi: ${f.durasi || "-"}
+Anggaran: ${f.anggaran ? "Rp" + nf(f.anggaran) : "belum ditentukan"}
+
+KONSEP IKLAN
+Satu pesan utama, satu visual produk, satu ajakan bertindak.
+
+ANGGARAN (saran umum)
+70% iklan, 30% pembuatan konten. Sesuaikan dengan hasil.`;
+    const v = rows.reduce((t, x) => t + x.views, 0), c = rows.reduce((t, x) => t + x.clicks, 0), by = [...rows].filter((x) => x.views > 0).sort((a, b) => b.views / Math.max(b.clicks, 1) - a.views / Math.max(a.clicks, 1));
+    const top = [...rows].sort((a, b) => b.views - a.views).slice(0, 3);
+    return H + `RINGKASAN DATA (${rows.length} catatan)
+Tayangan ${nf(v)}, klik ${nf(c)}${v ? `, rasio klik ${(c / v * 100).toFixed(1)}%` : ""}
+
+TERATAS (tayangan)
+${top.map((x) => `- ${x.title} (${x.platform || "-"}): ${nf(x.views)}`).join("\n")}
+
+CATATAN
+Ini hanya penghitungan otomatis, bukan analisis AI.`;
+  }
+  function AIW({ close }) {
+    useData();
+    const [tab, setTab] = useState("konten"), [fs, setFs] = useState(() => Object.fromEntries(Object.keys(MODES).map((m2) => [m2, DEF(m2)]))), [out, setOut] = useState(null), [msg, setMsg] = useState(""), [busy, setBusy] = useState(false), [saved, setSaved] = useState([]), [del, setDel] = useState("");
+    const ref = React.useRef(), m = MODES[tab], f = fs[tab];
+    useEffect(() => {
+      document.body.style.overflow = "hidden";
+      return () => {
+        document.body.style.overflow = "";
+      };
+    }, []);
+    const loadSaved = async () => {
+      if (!C.admin) return;
+      const r = await sb.from("ai_outputs").select("id,mode,title,input,output,source,model,created_at").order("created_at", { ascending: false }).limit(50);
+      if (r.error) setMsg("Gagal memuat: " + r.error.message + " (sudahkah phase7.sql dijalankan?)");
+      else setSaved(r.data);
+    };
+    useEffect(() => {
+      if (tab === "tersimpan") loadSaved();
+    }, [tab, C.admin]);
+    const ok = () => {
+      const miss = m.req.find((k) => !String(f[k]).trim());
+      if (miss) {
+        setMsg("Isi dulu: " + m.f.find((x) => x[0] === miss)[1]);
+        return false;
+      }
+      return true;
+    };
+    const analytics = async () => {
+      const since = new Date(Date.now() - 864e5 * Number(f.days)).toISOString().slice(0, 10), r = await sb.from("analytics_entries").select("title,platform,views,clicks").gte("entry_date", since);
+      if (r.error) throw new Error(r.error.message);
+      return r.data;
+    };
+    const run = async (ai) => {
+      if (tab === "tersimpan" || !ok()) return;
+      setBusy(true);
+      setOut(null);
+      setMsg(ai ? "Menghubungi AI, tunggu..." : "");
+      try {
+        if (ai) {
+          if (!C.admin) throw new Error("Login admin dulu (Dashboard Admin, tab Cloud).");
+          const { data, error } = await sb.functions.invoke("ai-workspace", { body: { mode: tab, fields: f, days: Number(f.days) } });
+          if (error) {
+            let code = "";
+            try {
+              code = (await error.context.json()).error;
+            } catch (e) {
+            }
+            throw new Error(ERR[code] || "Fungsi AI belum terpasang atau gagal (" + (error.message || "error") + ").");
+          }
+          if (!data || !data.text) throw new Error("AI tidak mengembalikan hasil.");
+          setOut({ text: data.text, source: "ai", model: data.provider + "/" + data.model });
+          setMsg("Hasil AI dibuat. Periksa sebelum dipakai.");
+        } else {
+          const rows = tab === "performa" ? C.admin ? await analytics() : (() => {
+            throw new Error("Login admin untuk membaca data Analytics.");
+          })() : [];
+          if (tab === "performa" && !rows.length) throw new Error(ERR.no_data);
+          setOut({ text: demo(tab, f, rows), source: "demo", model: "" });
+          setMsg("Ini hasil MODE DEMO (template), bukan AI.");
+        }
+      } catch (e) {
+        setMsg("GAGAL: " + e.message);
+      }
+      setBusy(false);
+    };
+    const copy = async (text) => {
+      try {
+        await navigator.clipboard.writeText(text);
+        setMsg("Teks tersalin.");
+        return;
+      } catch (e) {
+      }
+      try {
+        ref.current.focus();
+        ref.current.select();
+        if (document.execCommand("copy")) {
+          setMsg("Teks tersalin.");
+          return;
+        }
+      } catch (e) {
+      }
+      setMsg("Gagal menyalin otomatis. Teks sudah dipilih, tahan lalu pilih Salin.");
+    };
+    const save = async () => {
+      if (!out) return;
+      if (!C.admin) return setMsg("GAGAL: login admin dulu untuk menyimpan.");
+      setBusy(true);
+      const title = (f.produk || f.bisnis || m.n).slice(0, 100) + " (" + m.n + ")";
+      const r = await sb.from("ai_outputs").insert({ mode: tab, title, input: f, output: out.text, source: out.source, model: out.model }).select("id");
+      setBusy(false);
+      setMsg(r.error || !r.data.length ? "GAGAL menyimpan: " + (r.error?.message || "akses ditolak") + ". Hasil masih ada di layar." : "Berhasil disimpan.");
+    };
+    const remove = async (x) => {
+      if (del !== x.id) return setDel(x.id);
+      const r = await sb.from("ai_outputs").delete().eq("id", x.id).select("id");
+      setDel("");
+      setMsg(r.error || !r.data.length ? "GAGAL menghapus." : "Berhasil dihapus.");
+      loadSaved();
+    };
+    const T = [...Object.keys(MODES), "tersimpan"];
+    return /* @__PURE__ */ React.createElement("div", { className: "modal aiw", role: "dialog", "aria-modal": "true" }, /* @__PURE__ */ React.createElement("div", { className: "panel wide" }, /* @__PURE__ */ React.createElement("h2", null, "AI Workspace"), /* @__PURE__ */ React.createElement("button", { className: "btn ghost close", onClick: close }, "Tutup AI Workspace"), /* @__PURE__ */ React.createElement("div", { className: "filters tabs" }, T.map((t) => /* @__PURE__ */ React.createElement("button", { key: t, className: "btn" + (t === tab ? "" : " ghost"), onClick: () => {
+      setTab(t);
+      setOut(null);
+      setMsg("");
+    } }, t === "tersimpan" ? "Tersimpan" : MODES[t].n))), tab !== "tersimpan" && /* @__PURE__ */ React.createElement("div", null, m.f.map(([k, l, o]) => /* @__PURE__ */ React.createElement("label", { key: k }, l, o ? /* @__PURE__ */ React.createElement("select", { name: k, value: f[k], onChange: (e) => setFs({ ...fs, [tab]: { ...f, [k]: e.target.value } }) }, o.map((x) => /* @__PURE__ */ React.createElement("option", { key: x }, x))) : /* @__PURE__ */ React.createElement("input", { name: k, value: f[k], onChange: (e) => setFs({ ...fs, [tab]: { ...f, [k]: e.target.value } }) }))), tab === "performa" && /* @__PURE__ */ React.createElement("p", null, "Membaca data dari menu Analytics (tab Input)."), /* @__PURE__ */ React.createElement("div", { className: "row" }, /* @__PURE__ */ React.createElement("button", { className: "btn genai", disabled: busy, onClick: () => run(true) }, "Buat dengan AI"), /* @__PURE__ */ React.createElement("button", { className: "btn ghost gendemo", disabled: busy, onClick: () => run(false) }, "Mode Demo (template)"))), /* @__PURE__ */ React.createElement("p", { role: "status" }, msg), busy && /* @__PURE__ */ React.createElement("p", { className: "loading" }, "Memproses..."), out && /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("p", { className: "badge " + out.source }, out.source === "ai" ? "HASIL AI (" + out.model + ")" : "MODE DEMO, BUKAN AI"), /* @__PURE__ */ React.createElement("textarea", { ref, className: "out", rows: "14", readOnly: true, value: out.text }), /* @__PURE__ */ React.createElement("div", { className: "row" }, /* @__PURE__ */ React.createElement("button", { className: "btn ghost copy", onClick: () => copy(out.text) }, "Salin"), /* @__PURE__ */ React.createElement("button", { className: "btn save", disabled: busy, onClick: save }, "Simpan"))), tab === "tersimpan" && /* @__PURE__ */ React.createElement("ul", null, saved.length ? saved.map((x) => /* @__PURE__ */ React.createElement("li", { key: x.id }, /* @__PURE__ */ React.createElement("b", null, x.title), /* @__PURE__ */ React.createElement("p", null, x.source === "ai" ? "AI " + x.model : "Mode demo", " · ", x.created_at.slice(0, 10)), /* @__PURE__ */ React.createElement("div", { className: "row" }, /* @__PURE__ */ React.createElement("button", { className: "btn ghost view", onClick: () => setOut({ text: x.output, source: x.source, model: x.model }) }, "Buka"), /* @__PURE__ */ React.createElement("button", { className: "btn ghost del", onClick: () => remove(x) }, del === x.id ? "Ketuk lagi untuk hapus" : "Hapus")))) : /* @__PURE__ */ React.createElement("li", { className: "empty" }, C.admin ? "Belum ada hasil tersimpan." : "Login admin untuk melihat hasil tersimpan."))));
+  }
+  function Entry3() {
+    const [o, set] = useState(false);
+    return /* @__PURE__ */ React.createElement("div", { className: "entry" }, /* @__PURE__ */ React.createElement("button", { className: "btn ghost aibtn", onClick: () => set(true) }, "AI Workspace"), o && /* @__PURE__ */ React.createElement(AIW, { close: () => set(false) }));
+  }
+  const el = document.createElement("div");
+  document.body.appendChild(el);
+  ReactDOM.createRoot(el).render(/* @__PURE__ */ React.createElement(Entry3, null));
 })();
 </script>
 
